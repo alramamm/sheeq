@@ -15,7 +15,11 @@
      Served as /theme from theme.html — NOT /theme/ — so the link answers 200 with
      no trailing-slash redirect hop and `?src=` survives (theme/index.html forwards
      a pasted /theme/). Unlike /get there is no automatic redirect: the theme IS
-     the pitch, and the visitor came for it. -->
+     the pitch, and the visitor came for it.
+     Rounds (2026-12-01): a theme's share link carries its tag, `?t=<tag>` — this
+     page then shows THAT theme while it still takes entries (otherwise this
+     week's, as before), and a theme that stays open after its week says "Open for
+     entries" instead of a close. -->
 <meta property="og:type"        content="website" />
 <meta property="og:site_name"   content="Sheeq" />
 <meta property="og:url"         content="https://sheeq.app/theme" />
@@ -146,6 +150,9 @@
   // reads nothing from this URL's query, so the label is invisible to it.
   var qs = new URLSearchParams(location.search);
   var src = (qs.get('src') || '').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 30) || 'theme';
+  // A theme sent by its share link (the app's themeShareUrl): its tag, or nothing.
+  var asked = (qs.get('t') || '').toLowerCase();
+  if (!/^[a-z0-9_]{1,80}$/.test(asked)) asked = '';
   var IOS_URL  = 'https://apps.apple.com/app/apple-store/id6762699699' +
                  '?pt=128806769&ct=' + src + '&mt=8';
   var PLAY_URL = 'https://play.google.com/store/apps/details?id=app.sheeq&referrer=' +
@@ -166,7 +173,9 @@
       hint:'لم يُفتح المتجر؟ القائمة {m} ثم «الفتح في المتصفح».',
       desktop:'التطبيق للجوال — يكفي توجيه كاميرا الجوال إلى الرمز.',
       theme_kicker:'ثيمة الأسبوع',
+      theme_open_kicker:'ثيمة',
       theme_next_kicker:'قادمة',
+      open_line:'مفتوحة للمشاركة',
       closes_today:'تُغلق المشاركات اليوم',
       closes_today_at:'تُغلق المشاركات اليوم {time}',
       closes_tomorrow_at:'تُغلق المشاركات غداً {time}',
@@ -187,7 +196,9 @@
       hint:'Store didn’t open? The {m} menu, then “Open in browser”.',
       desktop:'Sheeq is a phone app — point your phone’s camera at the code.',
       theme_kicker:'This week’s theme',
+      theme_open_kicker:'Theme',
       theme_next_kicker:'Coming',
+      open_line:'Open for entries',
       closes_today:'Entries close today',
       closes_today_at:'Entries close today, {time}',
       closes_tomorrow_at:'Entries close tomorrow, {time}',
@@ -343,16 +354,21 @@
     settled = true;
     $('premise').hidden = false;
   }
-  function showTheme(row, live) {
+  // kind: 'live' = this week's theme · 'open' = an older theme that stays open ·
+  // 'next' = the one announced ahead. A theme that stays open (rounds) names no
+  // close: entries stay open after its week.
+  function showTheme(row, kind) {
     if (settled) return;
     var label = pick(row, 'label');
     if (!label) { showPremise(); return; }
     settled = true;
-    $('kicker').textContent = live ? C.theme_kicker : C.theme_next_kicker;
+    $('kicker').textContent = kind === 'live' ? C.theme_kicker
+      : kind === 'open' ? C.theme_open_kicker : C.theme_next_kicker;
     $('ttitle').textContent = label;
     var line = pick(row, 'description');
     if (line) { $('tline').textContent = line; $('tline').hidden = false; }
-    $('twhen').textContent = live ? dayPhrase(row.ends_at, 'closes') : dayPhrase(row.starts_at, 'starts');
+    $('twhen').textContent = kind === 'next' ? dayPhrase(row.starts_at, 'starts')
+      : row.rounds ? C.open_line : dayPhrase(row.ends_at, 'closes');
     $('theme').hidden = false;
   }
 
@@ -360,27 +376,46 @@
   setTimeout(showPremise, 4000);
 
   var now = new Date().toISOString();
-  api.from('hashtags')
-    .select('label_ar,label_en,description_ar,description_en,starts_at,ends_at')
-    .eq('is_active', true)
-    .lte('starts_at', now)
-    .gt('ends_at', now)
-    .order('starts_at', { ascending: false })
-    .limit(1)
-    .maybeSingle()
-    .then(function (live) {
-      if (live) { showTheme(live, true); return; }
-      return api.from('hashtags')
-        .select('label_ar,label_en,description_ar,description_en,starts_at,ends_at')
-        .eq('is_active', true)
-        .eq('announce_ahead', true)
-        .gt('starts_at', now)
-        .order('starts_at', { ascending: true })
+  function liveOrNext() {
+    return api.from('hashtags')
+      .select('label_ar,label_en,description_ar,description_en,starts_at,ends_at,rounds')
+      .eq('is_active', true)
+      .lte('starts_at', now)
+      .gt('ends_at', now)
+      .order('starts_at', { ascending: false })
+      .limit(1)
+      .maybeSingle()
+      .then(function (live) {
+        if (live) { showTheme(live, 'live'); return; }
+        return api.from('hashtags')
+          .select('label_ar,label_en,description_ar,description_en,starts_at,ends_at,rounds')
+          .eq('is_active', true)
+          .eq('announce_ahead', true)
+          .gt('starts_at', now)
+          .order('starts_at', { ascending: true })
+          .limit(1)
+          .maybeSingle()
+          .then(function (next) { if (next) showTheme(next, 'next'); else showPremise(); });
+      });
+  }
+  // The sent theme while it takes entries: started, switched on, and either in
+  // its week or staying open after it. Anything else — closed, unknown, not
+  // started — falls back to this week's theme.
+  var shown = asked
+    ? api.from('hashtags')
+        .select('label_ar,label_en,description_ar,description_en,starts_at,ends_at,rounds,is_active')
+        .eq('name', asked)
         .limit(1)
         .maybeSingle()
-        .then(function (next) { if (next) showTheme(next, false); else showPremise(); });
-    })
-    .catch(showPremise);
+        .then(function (row) {
+          var t = Date.now();
+          var inWeek = row && Date.parse(row.ends_at) > t;
+          var takes = row && row.is_active && Date.parse(row.starts_at) <= t && (inWeek || row.rounds);
+          if (takes) { showTheme(row, inWeek ? 'live' : 'open'); return; }
+          return liveOrNext();
+        })
+    : liveOrNext();
+  shown.catch(showPremise);
 })();
 </script>
 </body>
