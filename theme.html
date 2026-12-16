@@ -19,7 +19,11 @@
      Rounds (2026-12-01): a theme's share link carries its tag, `?t=<tag>` — this
      page then shows THAT theme while it still takes entries (otherwise this
      week's, as before), and a theme that stays open after its week says "Open for
-     entries" instead of a close. -->
+     entries" instead of a close.
+     Theme ideas (2026-12-15, v3): a theme made from a member's idea says whose,
+     «فكرة @x» / "An idea by @x", under its line — exactly what the app shows
+     (get_theme_credit answers nothing for a house theme, an idea sent in Ghost
+     Mode, or an author who can't be named). -->
 <meta property="og:type"        content="website" />
 <meta property="og:site_name"   content="Sheeq" />
 <meta property="og:url"         content="https://sheeq.app/theme" />
@@ -67,6 +71,8 @@
   html[dir="rtl"] .theme-kicker{letter-spacing:0}
   .theme-title{color:var(--warm);line-height:1.35}
   .theme-line{font-size:14px;color:var(--muted);line-height:1.6;margin:4px 0 12px}
+  .theme-credit{font-size:12.5px;color:var(--muted);line-height:1.5;margin:4px 0 12px}
+  .theme-line:not([hidden]) + .theme-credit{margin-top:-6px}
   .theme-when{font-size:12.5px;color:var(--muted)}
   .cta{
     display:block;width:100%;text-align:center;text-decoration:none;
@@ -103,6 +109,7 @@
     <div class="theme-kicker" id="kicker"></div>
     <h1 class="theme-title" id="ttitle" dir="auto"></h1>
     <p class="theme-line" id="tline" dir="auto" hidden></p>
+    <p class="theme-credit" id="tcredit" hidden></p>
     <div class="theme-when" id="twhen"></div>
   </div>
 
@@ -184,6 +191,7 @@
       starts_today_at:'تبدأ اليوم {time}',
       starts_tomorrow_at:'تبدأ غداً {time}',
       starts_on:'تبدأ {when}',
+      credit:'فكرة {name}',
       period_am:'صباحاً',
       period_pm:'مساءً'
     },
@@ -207,6 +215,7 @@
       starts_today_at:'Starts today, {time}',
       starts_tomorrow_at:'Starts tomorrow, {time}',
       starts_on:'Starts {when}',
+      credit:'An idea by {name}',
       period_am:'am',
       period_pm:'pm'
     }
@@ -290,6 +299,17 @@
         }
       };
       return q;
+    },
+    // /p's rpc, word for word.
+    rpc: function (name, params) {
+      return fetch(SUPABASE_URL + '/rest/v1/rpc/' + name, {
+        method: 'POST',
+        headers: Object.assign({ 'Content-Type': 'application/json' }, HEADERS),
+        body: JSON.stringify(params)
+      }).then(function (r) {
+        if (!r.ok) throw new Error('rpc ' + name + ' ' + r.status);
+        return r.json();
+      });
     }
   };
 
@@ -370,6 +390,30 @@
     $('twhen').textContent = kind === 'next' ? dayPhrase(row.starts_at, 'starts')
       : row.rounds ? C.open_line : dayPhrase(row.ends_at, 'closes');
     $('theme').hidden = false;
+    if (row.name) showCredit(row.name);
+  }
+
+  // A member's idea (theme ideas v3): «فكرة @x» / "An idea by @x", as the app
+  // says it — the server answers null for a theme with no credit. The name is
+  // sealed left-to-right so its "@" stays before it on an Arabic page. A failed
+  // read shows nothing: the theme is the page.
+  function showCredit(tag) {
+    api.rpc('get_theme_credit', { p_tag: tag })
+      .then(function (c) {
+        var name = c && typeof c.username === 'string' ? c.username : '';
+        if (!/^[a-z0-9_]{1,40}$/i.test(name)) return;
+        var el = $('tcredit');
+        var parts = C.credit.split('{name}');
+        var b = document.createElement('bdi');
+        b.dir = 'ltr';
+        b.textContent = '@' + name;
+        el.textContent = '';
+        el.appendChild(document.createTextNode(parts[0]));
+        el.appendChild(b);
+        el.appendChild(document.createTextNode(parts[1] || ''));
+        el.hidden = false;
+      })
+      .catch(function () {});
   }
 
   // A slow network must not leave the page without a headline.
@@ -378,7 +422,7 @@
   var now = new Date().toISOString();
   function liveOrNext() {
     return api.from('hashtags')
-      .select('label_ar,label_en,description_ar,description_en,starts_at,ends_at,rounds')
+      .select('name,label_ar,label_en,description_ar,description_en,starts_at,ends_at,rounds')
       .eq('is_active', true)
       .lte('starts_at', now)
       .gt('ends_at', now)
@@ -388,7 +432,7 @@
       .then(function (live) {
         if (live) { showTheme(live, 'live'); return; }
         return api.from('hashtags')
-          .select('label_ar,label_en,description_ar,description_en,starts_at,ends_at,rounds')
+          .select('name,label_ar,label_en,description_ar,description_en,starts_at,ends_at,rounds')
           .eq('is_active', true)
           .eq('announce_ahead', true)
           .gt('starts_at', now)
@@ -403,7 +447,7 @@
   // started — falls back to this week's theme.
   var shown = asked
     ? api.from('hashtags')
-        .select('label_ar,label_en,description_ar,description_en,starts_at,ends_at,rounds,is_active')
+        .select('name,label_ar,label_en,description_ar,description_en,starts_at,ends_at,rounds,is_active')
         .eq('name', asked)
         .limit(1)
         .maybeSingle()
