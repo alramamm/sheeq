@@ -185,7 +185,7 @@
   // ── Copy ──────────────────────────────────────────────────────────────────
   // The noun is «إطلالة» / "look" (2026-09-06) unless the question asks about a
   // gift or a photo (`subjects`, 20261104) or glasses or hair (20261113;
-  // makeup asks with a look's words), and every English
+  // makeup asks with a look's words) or decor (20261128), and every English
   // string on a judgment surface names its subject. Gender-free by
   // construction: agreement is with the look or the answer, never the reader.
   // Plural forms follow CLDR categories; the browser has Intl.PluralRules, so
@@ -224,7 +224,13 @@
                    one_title:'أعتمد هذه النظارة؟', one_title_for:'أعتمد هذه النظارة {occasion}؟' },
         hair:    { title:'أي تسريحة؟', title_for:'أي تسريحة {occasion}؟', sub:'تسريحتان، وسؤال واحد. الإجابة بلمسة.',
                    one:'التسريحة الأولى', two:'التسريحة الثانية', one_sub:'تسريحة وسؤال. الإجابة بلمسة.', one_photo:'التسريحة',
-                   one_title:'أعتمد هذه التسريحة؟', one_title_for:'أعتمد هذه التسريحة {occasion}؟' }
+                   one_title:'أعتمد هذه التسريحة؟', one_title_for:'أعتمد هذه التسريحة {occasion}؟' },
+        // Decor (20261128 — owner, 2026-12-22): «ديكور», the one masculine noun,
+        // so one photo's answers say it too («أعتمده» / «أعتمد غيره»).
+        decor:   { title:'أي ديكور؟', title_for:'أي ديكور {occasion}؟', sub:'ديكوران، وسؤال واحد. الإجابة بلمسة.',
+                   one:'الديكور الأول', two:'الديكور الثاني', one_sub:'ديكور وسؤال. الإجابة بلمسة.', one_photo:'الديكور',
+                   one_title:'أعتمد هذا الديكور؟', one_title_for:'أعتمد هذا الديكور {occasion}؟',
+                   one_go:'أعتمده', one_other:'أعتمد غيره' }
       },
       answered_h:'وصلت إجابتك',
       first_answer:'إجابتك هي الأولى',
@@ -278,7 +284,11 @@
                    one_go:'I’d go with them' },
         hair:    { title:'Which hairstyle?', title_for:'Which hairstyle {occasion}?', sub:'Two hairstyles, one question. Tap the one you’d pick.',
                    one:'First hairstyle', two:'Second hairstyle', one_photo:'The hairstyle',
-                   one_title:'Should I go with this hairstyle?', one_title_for:'Should I go with this hairstyle {occasion}?' }
+                   one_title:'Should I go with this hairstyle?', one_title_for:'Should I go with this hairstyle {occasion}?' },
+        // Decor (20261128): "setup" — "decor" cannot be counted ("Two decors").
+        decor:   { title:'Which setup?', title_for:'Which setup {occasion}?', sub:'Two setups, one question. Tap the one you’d pick.',
+                   one:'First setup', two:'Second setup', one_sub:'One setup, one question. Tap your answer.', one_photo:'The setup',
+                   one_title:'Should I go with this setup?', one_title_for:'Should I go with this setup {occasion}?' }
       },
       answered_h:'Your answer is in',
       first_answer:'Yours is the first answer',
@@ -316,8 +326,9 @@
   document.documentElement.dir  = C.dir;
 
   // What the question asks about (20261104): a gift, a photo, glasses or hair
-  // (20261113) has its own words for the sentences that name it; anything else
-  // — a look, makeup, or a subject that could not be read — keeps the look's.
+  // (20261113) or decor (20261128) has its own words for the sentences that
+  // name it; anything else — a look, makeup, or a subject that could not be
+  // read — keeps the look's.
   function w(poll, key) {
     var s = poll && poll.subject && C.subjects[poll.subject];
     return (s && s[key]) || C[key];
@@ -582,7 +593,7 @@
         '<div class="slot"><img alt="' + esc(w(poll, 'one_photo')) + '" src="' + esc(poll.image1_url) + '" /></div>' +
         '<div class="answers">' +
           '<button type="button" class="answer" data-choice="1">' + esc(w(poll, 'one_go')) + '</button>' +
-          '<button type="button" class="answer" data-choice="2">' + esc(C.one_other) + '</button>' +
+          '<button type="button" class="answer" data-choice="2">' + esc(w(poll, 'one_other')) + '</button>' +
         '</div>' +
       '</div>' +
       (errText ? '<p class="err">' + esc(errText) + '</p>' : '');
@@ -624,7 +635,7 @@
         '<p class="sub">' + esc(solo ? C.first_answer : plural(C.answers, total)) + '</p>' +
         '<div class="one">' +
           '<div class="slot"><img alt="' + esc(w(poll, 'one_photo')) + '" src="' + esc(poll.image1_url) + '" /></div>' +
-          '<div class="answers">' + row(1, w(poll, 'one_go'), p1) + row(2, C.one_other, p2) + '</div>' +
+          '<div class="answers">' + row(1, w(poll, 'one_go'), p1) + row(2, w(poll, 'one_other'), p2) + '</div>' +
         '</div>' +
         '<p class="premise">' + esc(C.premise) + '</p>' +
         themeSlot() + storeBlock();
