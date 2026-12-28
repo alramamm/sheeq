@@ -160,6 +160,57 @@ button { font: inherit; color: inherit; background: none; border: 0; }
 .opt button { flex: 1; height: 44px; border-radius: 22px; border: 1px solid var(--line); font-size: 14px; color: var(--t2); }
 .opt button.on { border-color: rgba(242,223,218,.5); color: var(--blush); background: rgba(242,223,218,.08); }
 .ios { border: 1px solid rgba(242,223,218,.3); border-radius: 14px; background: rgba(242,223,218,.06); padding: 12px 15px; margin-top: 14px; }
+/* the way to the icon: only the buttons to tap */
+.steps-only #rest { display: none; }
+#way { list-style: none; margin-top: 4px; }
+#way li { padding: 16px 0 18px; border-top: 1px solid var(--line); }
+#way li:first-child { border-top: 0; }
+#way .t { display: flex; gap: 10px; align-items: baseline; font-size: 16px; line-height: 1.6; color: var(--t1); }
+#way .t b { font-weight: 500; color: var(--blush); }
+#way .t > i { flex: none; width: 24px; height: 24px; border-radius: 12px; background: var(--blush); color: #141210; font: 600 13px/24px var(--sys); text-align: center; }
+#way small { display: block; margin: 2px 34px 0 0; font-size: 13px; line-height: 1.65; color: var(--t3); }
+.draw { position: relative; margin-top: 12px; border-radius: 16px; background: #171616; padding: 14px; display: flex; align-items: center; justify-content: center; gap: 10px; direction: ltr; overflow: hidden; color: #fff; font-family: var(--sys); }
+.draw svg { display: block; flex: none; }
+.hit { position: relative; }
+.hit::after { content: ''; position: absolute; inset: -7px; border: 2.5px solid var(--blush); border-radius: 14px; animation: hit 1.6s ease-in-out infinite; }
+.hit.round::after { border-radius: 50%; }
+@keyframes hit { 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .hit::after { animation: none; } }
+.glass { background: #3A3939; display: flex; align-items: center; justify-content: center; }
+.bar1 { flex: 1; max-width: 220px; height: 42px; border-radius: 21px; justify-content: space-between; padding: 0 16px; font-size: 14px; }
+.dot1 { width: 42px; height: 42px; border-radius: 21px; }
+.list1 { flex: 1; max-width: 290px; border-radius: 16px; display: block; padding: 4px 16px; direction: rtl; }
+.list1 > div { display: flex; align-items: center; gap: 12px; height: 40px; }
+.list1 .dim, .round1 .dim { opacity: .28; }
+.list1 .dim u { display: block; height: 8px; border-radius: 4px; background: #fff; }
+.list1 .dim s { width: 20px; height: 20px; border-radius: 6px; background: #fff; }
+.list1 .hit { height: 48px; }
+.list1 .hit::after { inset: 0 -10px; }
+.two1 { line-height: 1.25; font-size: 15px; }
+.two1 em { display: block; font-style: normal; font-size: 11.5px; color: #B9B7B7; direction: ltr; text-align: right; }
+.round1 { gap: 16px; align-items: flex-start; }
+.round1 > div { width: 58px; text-align: center; }
+.round1 .c { width: 54px; height: 54px; border-radius: 27px; margin: 0 auto; }
+.round1 span { display: block; margin-top: 11px; font-size: 12.5px; line-height: 1.3; white-space: nowrap; }
+.round1 span em { display: block; font-style: normal; font-size: 11px; color: #B9B7B7; }
+.sheet1 { flex: 1; max-width: 290px; border-radius: 16px; display: block; padding: 14px 16px; direction: rtl; }
+.sheet1 > div { display: flex; align-items: center; justify-content: space-between; }
+.sheet1 .top { gap: 8px; }
+.sheet1 .no { width: 34px; height: 34px; border-radius: 17px; background: rgba(255,255,255,.09); display: flex; align-items: center; justify-content: center; flex: none; opacity: .6; }
+.sheet1 .ti { font-size: 12.5px; opacity: .6; text-align: center; line-height: 1.4; }
+.sheet1 .app em { display: block; font-style: normal; font-size: 11.5px; color: #8C8A8A; }
+.sheet1 .ok { flex: none; background: #5B94F8; border-radius: 17px; padding: 6px 16px; font-size: 14px; line-height: 1.25; text-align: center; }
+.sheet1 .ok::after { border-radius: 23px; }
+.sheet1 .app { justify-content: flex-start; gap: 10px; margin-top: 16px; font-size: 14px; }
+.sheet1 img { width: 38px; height: 38px; border-radius: 9px; }
+.sheet1 .sw { margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,.12); }
+.sw > i { width: 44px; height: 26px; border-radius: 13px; background: #67CE67; position: relative; flex: none; }
+.sw > i::after { content: ''; position: absolute; top: 2px; left: 2px; width: 22px; height: 22px; border-radius: 11px; background: #fff; }
+.last1 { gap: 34px; }
+.last1 > div { text-align: center; font-size: 12px; }
+.last1 .sq { width: 56px; height: 56px; border-radius: 13px; display: block; margin: 0 auto 8px; background: #3A3939; }
+.last1 .hit { padding: 4px 6px; }
+#skip { display: block; width: 100%; height: 48px; margin-top: 14px; font-size: 14px; color: var(--t2); text-decoration: underline; text-underline-offset: 5px; }
 .err { color: #E9A39A !important; }
 .err b { color: inherit !important; }
 [hidden] { display: none !important; }
@@ -172,35 +223,55 @@ button { font: inherit; color: inherit; background: none; border: 0; }
 <div class="scr on" id="prep"><div class="cap"></div><div class="in">
   <h1>جوال التصوير</h1>
   <p>الصور تبقى في هذا الجوال، وما تنرسل لأي مكان.</p>
-  <div class="ios" id="home" hidden><p><b>قبل أي شي:</b> <span id="how"></span> ثم «إضافة إلى الشاشة الرئيسية»، وافتحوا الصفحة من الأيقونة. كذا تختفي كل رسائل المتصفح. وبعدها اختاروا الصورتين من هناك.</p><button class="go" id="add" hidden>أضيفوها للشاشة الرئيسية</button></div>
+  <div class="ios" id="home" hidden>
+  <p id="androidWay"><b>قبل أي شي:</b> من قائمة المتصفح (النقاط الثلاث)، ثم «إضافة إلى الشاشة الرئيسية»، وافتحوا الصفحة من الأيقونة. كذا تختفي كل رسائل المتصفح. وبعدها اختاروا الصورتين من هناك.</p><button class="go" id="add" hidden>أضيفوها للشاشة الرئيسية</button>
+  <p id="iphoneWay"><b>قبل أي شي: نحط الصفحة على شاشة الجوال.</b> دقيقة وحدة، ومرة وحدة بس. وبعدها نكمّل من الأيقونة.</p>
+  <ol id="way">
+    <li><div class="t"><i>1</i><span>اضغطوا <b>الخطوط الصغيرة</b> جنب عنوان الصفحة</span></div><small>ما لقيتوها؟ في بعض الجوالات مكانها ثلاث نقاط، أو علامة المشاركة على طول (الصورة 2).</small>
+      <div class="draw"><div class="glass dot1"><svg width="10" height="18" viewBox="0 0 10 18" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" opacity=".45"><path d="M8.500 1.500 1.500 9l7 7.500"/></svg></div><div class="glass bar1"><svg width="17" height="19" viewBox="0 0 17 19" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.900" opacity=".6"><path d="M8.500 4.500A6.300 6.300 0 1 0 14.800 10.800M8.500 4.500 6.500 1.500M8.500 4.500 5.800 7"/></svg><span>sheeq.app</span><span class="hit"><svg width="22" height="18" viewBox="0 0 22 18" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.200"><path d="M2 3h18M2 9h18M2 15h11"/></svg></span></div><div class="glass dot1"><svg width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.900" opacity=".6"><rect x="6" y="6" width="12.500" height="12.500" rx="3"/><path d="M3.500 14A2 2 0 0 1 1.500 12V4A2.500 2.500 0 0 1 4 1.500h8a2 2 0 0 1 2 2"/></svg></div></div></li>
+    <li><div class="t"><i>2</i><span>اختاروا <b>«مشاركة»</b></span></div>
+      <div class="draw"><div class="glass list1"><div class="dim"><s></s><u style="width:96px"></u></div><div class="hit"><svg width="22" height="26" viewBox="0 0 22 26" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.900"><path d="M7.500 9.500H5a2.500 2.500 0 0 0-2.500 2.500v9A2.500 2.500 0 0 0 5 23.500h12a2.500 2.500 0 0 0 2.500-2.500v-9A2.500 2.500 0 0 0 17 9.500h-2.500M11 16V2.500M6.800 6.500 11 2.300l4.200 4.200"/></svg><span class="two1">مشاركة<em>Share</em></span></div><div class="dim"><s></s><u style="width:120px"></u></div></div></div></li>
+    <li><div class="t"><i>3</i><span>اضغطوا <b>«عرض المزيد»</b></span></div><small>ما طلعت لكم؟ انزلوا تحت، وروحوا للخطوة 4.</small>
+      <div class="draw round1"><div class="dim"><div class="glass c"></div></div><div class="dim"><div class="glass c"></div></div><div class="dim"><div class="glass c"></div></div><div><div class="glass c hit round"><svg width="24" height="14" viewBox="0 0 24 14" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.400"><path d="M2.500 2.500 12 11.500l9.500-9"/></svg></div><span>عرض المزيد<em>View More</em></span></div></div></li>
+    <li><div class="t"><i>4</i><span>اختاروا <b>«إضافة إلى الشاشة الرئيسية»</b></span></div>
+      <div class="draw"><div class="glass list1"><div class="dim"><s></s><u style="width:110px"></u></div><div class="hit"><svg width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.900"><rect x="2" y="2" width="20" height="20" rx="5.500"/><path d="M12 7.500v9M7.500 12h9"/></svg><span class="two1">إضافة إلى الشاشة الرئيسية<em>Add to Home Screen</em></span></div></div></div></li>
+    <li><div class="t"><i>5</i><span>اضغطوا <b>«إضافة»</b></span></div><small>وإذا طلع لكم «فتح كتطبيق ويب»، خلّوه شغّال.</small>
+      <div class="draw"><div class="glass sheet1"><div class="top"><i class="no"><svg width="13" height="13" viewBox="0 0 13 13" stroke="currentColor" fill="none" stroke-linecap="round" stroke-width="1.900"><path d="M1.500 1.500l10 10M11.500 1.500l-10 10"/></svg></i><span class="ti">إضافة إلى الشاشة الرئيسية</span><span class="ok hit">إضافة<br>Add</span></div><div class="app"><img src="icon.png" alt=""><span dir="ltr">Sheeq set<em>sheeq.app/set</em></span></div><div class="sw"><span class="two1">فتح كتطبيق ويب<em>Open as Web App</em></span><i></i></div></div></div></li>
+    <li><div class="t"><i>6</i><span>اطلعوا من المتصفح، وافتحوا <b>أيقونة <bdi>Sheeq set</bdi></b></span></div><small>مو أيقونة التطبيق، اسمها <bdi>Sheeq</bdi> بس. إذا اختفت هذي الخطوات، فأنتم في المكان الصح.</small>
+      <div class="draw last1"><div style="opacity:.28"><i class="sq"></i>&nbsp;</div><div class="hit"><img class="sq" src="icon.png" alt="">Sheeq set</div><div style="opacity:.28"><i class="sq"></i>&nbsp;</div></div></li>
+  </ol>
+  </div>
+  <button id="skip">للتجربة بس: كمّلوا من المتصفح</button>
+  <div id="rest">
 
   <h2>الصورتين والأسماء اللي تطلع على الشاشة</h2>
   <div class="two">
-    <div><label class="pick stand" id="pick1"><img alt=""><span>سلوى<br><em>المسوا لإضافة الصور</em></span><input type="file" accept="image/*" multiple id="file1"></label>
+    <div><label class="pick stand" id="pick1"><img alt=""><span>سلوى<br><em>اضغطوا لإضافة الصور</em></span><input type="file" accept="image/*" multiple id="file1"></label>
       <div class="thumbs" id="thumbs1" hidden></div>
       <div class="at">@<input id="name1" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false" maxlength="20" aria-label="اسم سلوى على الشاشة"></div></div>
-    <div><label class="pick stand" id="pick2"><img alt=""><span>إطلالة اعتدال<br><em>المسوا لإضافة الصور</em></span><input type="file" accept="image/*" multiple id="file2"></label>
+    <div><label class="pick stand" id="pick2"><img alt=""><span>إطلالة اعتدال<br><em>اضغطوا لإضافة الصور</em></span><input type="file" accept="image/*" multiple id="file2"></label>
       <div class="thumbs" id="thumbs2" hidden></div>
       <div class="at">@<input id="name2" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false" maxlength="20" aria-label="الاسم الثاني على الشاشة"></div></div>
   </div>
   <p id="busy" hidden style="margin-top:10px">لحظة، نجهّز الصور…</p>
-  <p style="margin-top:12px"><b>صوّروا بكاميرا الجوال العادية، مو من داخل الصفحة:</b> الصورة اللي تنأخذ من هنا ممكن ما تنحفظ في ألبومكم. أضيفوا أكثر من صورة، ولمسة على المصغّرة تبدّل اللي تطلع في التصويت.</p>
+  <p style="margin-top:12px"><b>صوّروا بكاميرا الجوال العادية، مو من داخل الصفحة:</b> الصورة اللي تنأخذ من هنا ممكن ما تنحفظ في ألبومكم. أضيفوا أكثر من صورة، وضغطة على المصغّرة تبدّل اللي تطلع في التصويت.</p>
   <p style="margin-top:8px">اكتبوا اليوزر زي ما هو في Sheeq بالضبط. والاسم الثاني يكون أي اسم تختاره اعتدال.</p>
   <p class="err" id="err" hidden></p>
 
   <h2>جوال اعتدال</h2>
   <p class="err" id="inside" hidden><b>إنتم داخل المتصفح:</b> أشرطته تبان في التصوير وتصغّر الصور. للتصوير افتحوها من الأيقونة. وللتجربة بس، اضغطوا مرة ثانية.</p>
   <button class="go" id="goVote">شاشة التصويت</button>
-  <p style="margin-top:8px">لمسة على كلمة <bdi>Sheeq?</bdi> ترجّع الشاشة من البداية، وبعد الاختيار زر «التالي» يرجّعها بعد. <b>ضغطة مطوّلة على الكلمة ترجّعكم هنا.</b></p>
+  <p style="margin-top:8px">ضغطة على كلمة <bdi>Sheeq?</bdi> ترجّع الشاشة من البداية، وبعد الاختيار زر «التالي» يرجّعها بعد. <b>ضغطة مطوّلة على الكلمة ترجّعكم هنا.</b></p>
 
   <h2>جوال سلوى</h2>
   <button class="go two2" id="goPush">شاشة التنبيه</button>
   <div class="opt" id="delay"><button data-s="3">بعد 3 ثواني</button><button data-s="5">5 ثواني</button><button data-s="8">8 ثواني</button></div>
   <div class="opt" id="sound"><button data-v="1">مع الصوت</button><button data-v="0">بدون صوت</button></div>
-  <p style="margin-top:8px">الشاشة تكون سودا. لمسة وحدة، ويطلع التنبيه بعد الوقت اللي اخترتوه. لمسة ثانية تعيده. <b>ضغطة مطوّلة ترجّعكم هنا.</b></p>
+  <p style="margin-top:8px">الشاشة تكون سودا. ضغطة وحدة، ويطلع التنبيه بعد الوقت اللي اخترتوه. ضغطة ثانية تعيده. <b>ضغطة مطوّلة ترجّعكم هنا.</b></p>
 
   <h2>لغة الشاشتين</h2>
   <div class="opt" id="lang"><button data-l="ar">عربي</button><button data-l="en">English</button></div>
+  </div>
 </div></div>
 
 <!-- ---------- the vote screen ---------- -->
@@ -318,10 +389,10 @@ function paint(n) {
     return b;
   }));
   if (sets[n].length) {
-    const out = document.createElement('button'); out.className = 'out'; out.textContent = 'شيلوا المختارة من الصفحة';
+    const out = document.createElement('button'); out.className = 'out'; out.textContent = 'احذفوا المختارة من الصفحة';
     out.onclick = () => drop(n); box.append(out);
   }
-  $('pick' + (n + 1)).querySelector('em').textContent = sets[n].length ? 'المسوا لإضافة صور ثانية' : 'المسوا لإضافة الصور';
+  $('pick' + (n + 1)).querySelector('em').textContent = sets[n].length ? 'اضغطوا لإضافة صور ثانية' : 'اضغطوا لإضافة الصور';
 }
 // From the page only: the phone's album is never touched.
 function drop(n) {
@@ -355,7 +426,7 @@ async function add(n, files) {
   }
   $('busy').hidden = true;
   if (last) await select(n, last).catch(() => { bad++; });
-  if (files.length > room) say(`كل إطلالة تاخذ ${MOST} صورة بالكثير. شيلوا وحدة وأضيفوا الثانية.`);
+  if (files.length > room) say(`كل إطلالة تاخذ ${MOST} صورة بالكثير. احذفوا وحدة وأضيفوا الثانية.`);
   else if (bad) say(files.length > 1 ? 'فيه صور ما قدرنا نفتحها. جرّبوا ترسلونها من جديد كصور JPG.' : 'ما قدرنا نفتح هذي الصورة. جرّبوا ترسلونها من جديد كصورة JPG.');
   else if (unkept) say('الصور ظاهرة، لكن الجوال ما حفظها. لا تسكّرون الصفحة قبل ما تخلّصون.');
 }
@@ -569,12 +640,15 @@ $('goVote').onclick = (e) => { if (!inside(e)) enter('vote'); };
 $('goPush').onclick = (e) => { readySound(); if (!inside(e)) enter('push'); };
 const options = (id, key, attr) => { const bs = [...$(id).children]; const paint = () => bs.forEach((b) => b.classList.toggle('on', b.dataset[attr] === saved[key])); bs.forEach((b) => { b.onclick = () => { keep(key, b.dataset[attr]); paint(); }; }); paint(); };
 options('delay', 'delay', 's'); options('sound', 'sound', 'v'); options('lang', 'lang', 'l');
-$('home').hidden = STANDALONE;
-$('how').textContent = IOS ? 'زر المشاركة،' : 'قائمة المتصفح (النقاط الثلاث)،';
+$('home').hidden = $('skip').hidden = STANDALONE;
+$('androidWay').hidden = IOS; $('iphoneWay').hidden = $('way').hidden = !IOS;
+// In the browser only the way to the icon shows: photos added here would not be there when it opens from the icon
+document.documentElement.classList.toggle('steps-only', !STANDALONE && !new URLSearchParams(location.search).has('try'));
+$('skip').onclick = () => { document.documentElement.classList.remove('steps-only'); $('skip').hidden = true; $('rest').scrollIntoView({ behavior: 'smooth' }); };
 
 // Android's own "Install" bar would cover the photos: held back, and offered as our button
 let install;
-addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); install = e; $('add').hidden = false; });
+addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); install = e; $('add').hidden = IOS; });
 $('add').onclick = async () => { const e = install; install = null; $('add').hidden = true; try { await e?.prompt(); } catch { /* the browser's menu still has it */ } };
 addEventListener('appinstalled', () => { $('add').hidden = true; });
 
