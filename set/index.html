@@ -8,10 +8,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Sheeq set">
 <meta name="theme-color" content="#212020">
-<link rel="manifest" href="manifest.webmanifest">
+<!-- "fullscreen" is for Android; an iPhone gets "standalone", the setting its clock behaves with -->
+<script>document.write('<link rel="manifest" href="' + (/iPhone|iPad|iPod/.test(navigator.userAgent) ? 'manifest-ios' : 'manifest') + '.webmanifest">');</script>
 <link rel="apple-touch-icon" href="icon.png">
 <style>
 @font-face { font-family: 'Cormorant'; src: url('CormorantGaramond_300Light.ttf'); font-weight: 300; }
@@ -26,6 +26,20 @@ body { font-family: var(--sys); color: var(--t1); -webkit-text-size-adjust: 100%
 button { font: inherit; color: inherit; background: none; border: 0; }
 .scr { position: fixed; inset: 0; display: none; overflow: hidden; }
 .scr.on { display: block; }
+/* An iPhone's home-screen page starts under the clock (--off = the clock's height): the screens reach up behind it, and the
+   clock's own strip takes the flat colour of .cap, a bar that names a colour and paints nothing. No black-translucent: that
+   one blurs the top of the page and leaves the page short by the clock's height. */
+#vote, #push { top: calc(-1 * var(--off, 0px)); }
+.cap { position: fixed; top: 0; left: 0; right: 0; height: 12px; z-index: 9; pointer-events: none; background-color: #282727; -webkit-background-clip: text; background-clip: text; }
+#push > .cap { background-color: #000; }
+.viewer .cap { background-color: #0C0C0B; display: none; }
+.viewer.open .cap, .lit.on .cap { display: block; }
+#vote:has(.viewer.open) > .cap, #push:has(.lit.on) > .cap { display: none; }
+.lit .cap { background-color: #526661; display: none; }
+.melt { position: absolute; left: 0; right: 0; top: var(--off, 0px); height: 26px; display: none; }   /* the strip's colour melts into the page */
+.icon .melt { display: block; }
+.lit .melt { height: 190px; background: linear-gradient(180deg, #526661, #52666100); }
+.under-clock, .under-clock body { height: 100vh; }
 #probe { position: fixed; visibility: hidden; padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); }
 
 /* ---------- the app's screens: nothing selects, nothing scrolls ---------- */
@@ -37,9 +51,10 @@ button { font: inherit; color: inherit; background: none; border: 0; }
 .lamps { inset: 0; overflow: hidden; }
 .lamp { top: 0; bottom: 0; overflow: hidden; transition: width .45s var(--smooth), left .45s var(--smooth); }
 .lamp canvas { inset: -8%; width: 116%; height: 116%; filter: blur(26px); }
-.iphone .lamp canvas { inset: auto; left: 50%; top: 50%; transform: translate(-50%, -50%); filter: none; }
+.iphone .lamp canvas { inset: auto; left: 50%; top: 50%; transform: translate(-50%, -50%); filter: blur(1px); }
 .valley { top: 0; bottom: 0; width: 96px; margin-left: -48px; background: linear-gradient(90deg, #21202000, #212020D9, #21202000); transition: left .45s var(--smooth); }
 .veil { inset: 0; }
+.house { left: 0; right: 0; top: 0; height: 66%; background: radial-gradient(100% 100% at 50% 0, rgba(242,223,218,.12), rgba(242,223,218,.05) 50%, rgba(242,223,218,0)); }
 .head { position: absolute; left: 0; right: 0; top: 0; display: flex; align-items: center; justify-content: space-between; padding: 0 16px 8px; }
 .head .word { font-family: 'Cormorant'; font-weight: 300; font-size: 30px; line-height: 37px; letter-spacing: 5px; padding: 6px 18px; margin: -6px 0; }
 .head svg { display: block; margin: 4px; }
@@ -139,7 +154,7 @@ button { font: inherit; color: inherit; background: none; border: 0; }
 <div id="probe"></div>
 
 <!-- ---------- preparing ---------- -->
-<div class="scr on" id="prep"><div class="in">
+<div class="scr on" id="prep"><div class="cap"></div><div class="in">
   <h1>جوال التصوير</h1>
   <p>الصور تبقى في هذا الجوال، وما تنرسل لأي مكان.</p>
   <div class="ios" id="home" hidden><p><b>قبل أي شي:</b> <span id="how"></span> ثم «إضافة إلى الشاشة الرئيسية»، وافتحوا الصفحة من الأيقونة. كذا تختفي كل رسائل المتصفح. وبعدها اختاروا الصورتين من هناك.</p><button class="go" id="add" hidden>أضيفوها للشاشة الرئيسية</button></div>
@@ -174,8 +189,8 @@ button { font: inherit; color: inherit; background: none; border: 0; }
 </div></div>
 
 <!-- ---------- the vote screen ---------- -->
-<div class="scr" id="vote">
-  <div class="lamps"><div class="lamp" id="lamp1"><canvas></canvas></div><div class="lamp" id="lamp2"><canvas></canvas></div><div class="valley"></div><div class="veil"></div></div>
+<div class="scr" id="vote"><div class="cap" id="cap"></div>
+  <div class="lamps"><div class="lamp" id="lamp1"><canvas></canvas></div><div class="lamp" id="lamp2"><canvas></canvas></div><div class="valley"></div><div class="veil"></div><div class="house"></div><div class="melt" id="melt"></div></div>
   <div class="head">
     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#EFECE7" stroke-linecap="round" stroke-linejoin="round"><path d="M5,17 C5,17 5,10 12,10 C19,10 19,17 19,17 Z"/><path d="M12 7V10M3.500 17H20.500"/><circle cx="12" cy="6.500" r="1"/><path d="M10,17 Q10,19.500 12,19.500 Q14,19.500 14,17"/></svg>
     <div class="word" id="word">Sheeq?</div>
@@ -197,7 +212,7 @@ button { font: inherit; color: inherit; background: none; border: 0; }
     <div><div class="fab"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#141210" stroke-width="1.500" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7.600 C12 5.900 10.800 5.600 10.800 4.800 a1.100 1.100 0 1 1 1.600 -0.400"/><path d="M12 7.600 L4.200 15 L19.800 15 Z"/></svg></div></div>
     <div><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.200" stroke-linejoin="round"><path d="M6.500 2.750h11a.75.75 0 0 1 .75.75V21l-6.250-4.250L5.750 21V3.500a.75.75 0 0 1 .75-.75Z"/></svg><i data-w="themes"></i></div>
   </div>
-  <div class="viewer" id="viewer">
+  <div class="viewer" id="viewer"><div class="cap"></div>
     <div class="pages" id="pages"><div class="page"><div><img alt=""></div></div><div class="page" style="left:100%"><div><img alt=""></div></div></div>
     <div class="x" id="x"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></div>
     <div class="dots" id="dots"><i></i><i></i></div>
@@ -205,7 +220,7 @@ button { font: inherit; color: inherit; background: none; border: 0; }
 </div>
 
 <!-- ---------- the notification ---------- -->
-<div class="scr" id="push"><div class="lit" id="lit"><div class="note"><img src="icon.png" alt=""><div><p><span>Sheeq</span><span data-w="now"></span></p><b data-w="push"></b></div></div></div></div>
+<div class="scr" id="push"><div class="cap"></div><div class="lit" id="lit"><div class="cap"></div><div class="melt"></div><div class="note"><img src="icon.png" alt=""><div><p><span>Sheeq</span><span data-w="now"></span></p><b data-w="push"></b></div></div></div></div>
 
 <script>
 'use strict';
@@ -241,7 +256,19 @@ function lampSize(c) {
   if (!IOS) return [24, 86];
   const w = Math.ceil(document.documentElement.clientWidth * .6 / 10) + 2, h = Math.ceil(screen.height / 10) + 2;
   c.style.width = w * 10 + 'px'; c.style.height = h * 10 + 'px';
-  return [w * 3, h * 3];
+  return [w * 7, h * 7];
+}
+// An iPhone makes a photo small by skipping its pixels, which leaves stairs on every edge: halving it step by step does not
+function small(img, w, h) {
+  let from = img, fw = img.naturalWidth, fh = img.naturalHeight;
+  while (fw / 2 >= w && fh / 2 >= h) {
+    const c = document.createElement('canvas'), g = c.getContext('2d');
+    c.width = Math.round(fw / 2); c.height = Math.round(fh / 2); g.imageSmoothingQuality = 'high';
+    g.drawImage(from, 0, 0, c.width, c.height);
+    if (from !== img) from.width = 0;
+    from = c; fw = c.width; fh = c.height;
+  }
+  return from;
 }
 async function show(n, src, own, my) {
   const img = await loadImage(src);
@@ -254,7 +281,8 @@ async function show(n, src, own, my) {
   // the light it throws on the room: a tiny copy, cut from the middle as the card is
   const c = lamps[n].querySelector('canvas'), g = c.getContext('2d'); [c.width, c.height] = lampSize(c);
   const k = Math.max(c.width / img.naturalWidth, c.height / img.naturalHeight), w = img.naturalWidth * k, h = img.naturalHeight * k;
-  g.drawImage(img, (c.width - w) / 2, (c.height - h) / 2, w, h);
+  g.imageSmoothingQuality = 'high'; g.drawImage(small(img, w, h), (c.width - w) / 2, (c.height - h) / 2, w, h);
+  capColour();
   if (before.startsWith('blob:')) setTimeout(() => URL.revokeObjectURL(before), 1000);
 }
 async function select(n, item) {
@@ -332,15 +360,22 @@ const say = (t) => { $('err').textContent = t; $('err').hidden = false; };
 
 /* ---------- the layout, vote.tsx's own numbers ---------- */
 let W, H, cardH, viewBox;
+let OFF = 0, bandH = 0;   // the clock's height above the page, on an iPhone's icon; the theme line's room
 function layout() {
   // the page's own size, never innerWidth: on an iPhone that one shrinks with the slightest zoom
-  W = document.documentElement.clientWidth; H = $('vote').clientHeight || document.documentElement.clientHeight;
-  const p = getComputedStyle($('probe')), insetTop = parseFloat(p.paddingTop) || 0, insetBottom = parseFloat(p.paddingBottom) || 0;
+  const root = document.documentElement, p = getComputedStyle($('probe')), under = parseFloat(p.paddingTop) || 0, insetBottom = parseFloat(p.paddingBottom) || 0;
+  const above = Math.round(screen.height - root.clientHeight);
+  OFF = IOS && STANDALONE && !under && root.clientHeight > root.clientWidth && above >= 15 && above <= 70 ? above : 0;
+  root.style.setProperty('--off', OFF + 'px');
+  root.classList.toggle('icon', OFF > 0);
+  root.classList.toggle('under-clock', IOS && STANDALONE && under > 0);   // an icon added before 12-28 (evening)
+  const insetTop = OFF || under;
+  W = root.clientWidth; H = root.clientHeight + OFF;
   const top = Math.max(insetTop, 28), tabInset = IOS && insetBottom ? 20 : insetBottom;
   const avail = H - 90 - 72;
   cardH = Math.max(100, Math.min(Math.floor(avail * .66), avail - 56));
   const rest = Math.max(0, avail - cardH - 40), padTop = rest * .382;
-  const headH = top + 8 + 37 + 8, rowTop = headH + padTop;
+  const headH = top + 8 + 37 + 8, rowTop = headH + padTop; bandH = padTop;
   document.querySelector('.head').style.paddingTop = top + 8 + 'px';
   $('band').style.top = headH + 'px'; $('band').style.height = padTop + 'px';
   $('row').style.top = rowTop + 'px';
@@ -352,12 +387,29 @@ function layout() {
   const a = Math.min(.6, (90 + padTop) / H) * 100, b = Math.max(a + 5, Math.min(95, (90 + padTop + cardH + 40) / H * 100));
   document.querySelector('.veil').style.background = `linear-gradient(180deg, #242323F0 0%, #212020D6 ${a}%, #212020D6 ${b}%, #1C1B1BF0 100%)`;
   const vt = Math.max(insetTop, 20) + 52, vb = insetBottom + 36;
-  viewBox = { cx: W / 2, cy: vt + (H - vt - vb) / 2, w: W, h: H - vt - vb };
+  viewBox = { cx: W / 2, cy: vt + (H - vt - vb) / 2 - OFF, w: W, h: H - vt - vb };
   pageBoxes.forEach((d) => { d.style.top = vt + 'px'; d.style.height = viewBox.h + 'px'; });
   $('x').style.top = Math.max(insetTop, 20) + 8 + 'px'; $('dots').style.bottom = insetBottom + 16 + 'px';
-  widths();
+  widths(); capColour();
 }
 let picked = null;
+// The clock's strip is one flat colour: the room's average where the page begins under it
+function capColour() {
+  if (!OFF) return;
+  const y = OFF, a = Math.min(.6, (90 + bandH) / H) * H, mix = (p, q, t) => p.map((v, i) => v + (q[i] - v) * t), sum = [0, 0, 0], N = 24;
+  const seam = Math.floor((W - 12) / 2) + 6;
+  for (let i = 0; i < N; i++) {
+    const x = (i + .5) * W / N, n = x < seam ? 0 : 1, c = lamps[n].querySelector('canvas'), side = n ? W - seam : seam, k = c.width / (parseFloat(c.style.width) || 1);
+    const px = Math.round((x - (n ? seam : 0) - side / 2) * k + c.width / 2), py = Math.round((y - H / 2) * k + c.height / 2);
+    let rgb = [...c.getContext('2d').getImageData(Math.min(c.width - 1, Math.max(0, px)), Math.min(c.height - 1, Math.max(0, py)), 1, 1).data].slice(0, 3);
+    rgb = mix(rgb, [33, 32, 32], .85 * Math.max(0, 1 - Math.abs(x - seam) / 48));                       // the valley
+    const t = Math.min(1, y / a); rgb = mix(rgb, mix([36, 35, 35], [33, 32, 32], t), (240 + (214 - 240) * t) / 255);   // the veil
+    const d = Math.hypot((x - W / 2) / W, y / (H * .66)); rgb = mix(rgb, [242, 223, 218], d < .5 ? .12 - .14 * d : Math.max(0, .1 - .1 * d));   // the house light
+    rgb.forEach((v, j) => { sum[j] += v / N; });
+  }
+  const rgb = sum.map(Math.round).join(', ');
+  $('cap').style.backgroundColor = `rgb(${rgb})`; $('melt').style.background = `linear-gradient(180deg, rgb(${rgb}), rgba(${rgb}, 0))`;
+}
 function widths() {
   const total = W - 12, major = Math.floor(total * .55);
   const w1 = picked === 0 ? major : picked === 1 ? total - major : Math.floor(total / 2), w2 = picked === null ? w1 : total - w1;

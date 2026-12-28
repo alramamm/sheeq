@@ -1,6 +1,6 @@
 // Keeps the page working with no internet at the cafe. The network first (a fix reaches the phones), the copy after 2.5 s.
-const NAME = 'sheeq-set-1';
-const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon.png', 'look-1.webp', 'look-2.webp', 'social.mp3',
+const NAME = 'sheeq-set-2';
+const FILES = ['./', 'index.html', 'manifest.webmanifest', 'manifest-ios.webmanifest', 'icon.png', 'look-1.webp', 'look-2.webp', 'social.mp3',
   'CormorantGaramond_300Light.ttf', 'PlexArabic-Regular.ttf', 'PlexArabic-Medium.ttf'];
 self.addEventListener('install', (e) => e.waitUntil(caches.open(NAME).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys()
