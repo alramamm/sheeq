@@ -29,18 +29,21 @@ button { font: inherit; color: inherit; background: none; border: 0; }
 #probe { position: fixed; visibility: hidden; padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); }
 
 /* ---------- the app's screens: nothing selects, nothing scrolls ---------- */
-#vote, #push { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: none; direction: ltr; }
+#vote, #push { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; direction: ltr; }
+#vote, #vote *, #push, #push * { touch-action: none; }
+#prep, #prep * { touch-action: pan-y; }
 #vote { background: linear-gradient(180deg, #242323, #212020 50%, #1C1B1B); }
 .lamps, .lamps div, .lamps canvas { position: absolute; }
 .lamps { inset: 0; overflow: hidden; }
 .lamp { top: 0; bottom: 0; overflow: hidden; transition: width .45s var(--smooth), left .45s var(--smooth); }
 .lamp canvas { inset: -8%; width: 116%; height: 116%; filter: blur(26px); }
+.iphone .lamp canvas { inset: auto; left: 50%; top: 50%; transform: translate(-50%, -50%); filter: none; }
 .valley { top: 0; bottom: 0; width: 96px; margin-left: -48px; background: linear-gradient(90deg, #21202000, #212020D9, #21202000); transition: left .45s var(--smooth); }
 .veil { inset: 0; }
 .head { position: absolute; left: 0; right: 0; top: 0; display: flex; align-items: center; justify-content: space-between; padding: 0 16px 8px; }
 .head .word { font-family: 'Cormorant'; font-weight: 300; font-size: 30px; line-height: 37px; letter-spacing: 5px; padding: 6px 18px; margin: -6px 0; }
 .head svg { display: block; margin: 4px; }
-.band { position: absolute; left: 0; right: 0; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 15px; line-height: 22px; }
+.band { position: absolute; left: 0; right: 0; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 13px; line-height: 19px; }
 .band b { font-weight: 500; color: var(--gold); }
 .row { position: absolute; left: 4px; right: 4px; display: flex; gap: 4px; }
 .col { flex: none; transition: width .45s var(--smooth); }
@@ -128,6 +131,7 @@ button { font: inherit; color: inherit; background: none; border: 0; }
 .opt button.on { border-color: rgba(242,223,218,.5); color: var(--blush); background: rgba(242,223,218,.08); }
 .ios { border: 1px solid rgba(242,223,218,.3); border-radius: 14px; background: rgba(242,223,218,.06); padding: 12px 15px; margin-top: 14px; }
 .err { color: #E9A39A !important; }
+.err b { color: inherit !important; }
 [hidden] { display: none !important; }
 </style>
 </head>
@@ -155,6 +159,7 @@ button { font: inherit; color: inherit; background: none; border: 0; }
   <p class="err" id="err" hidden></p>
 
   <h2>جوال اعتدال</h2>
+  <p class="err" id="inside" hidden><b>إنتم داخل المتصفح:</b> أشرطته تبان في التصوير وتصغّر الصور. للتصوير افتحوها من الأيقونة. وللتجربة بس، اضغطوا مرة ثانية.</p>
   <button class="go" id="goVote">شاشة التصويت</button>
   <p style="margin-top:8px">لمسة على كلمة <bdi>Sheeq?</bdi> ترجّع الشاشة من البداية، وبعد الاختيار زر «التالي» يرجّعها بعد. <b>ضغطة مطوّلة على الكلمة ترجّعكم هنا.</b></p>
 
@@ -209,6 +214,7 @@ const cols = [$('col1'), $('col2')], lamps = [$('lamp1'), $('lamp2')];
 const pageBoxes = [...document.querySelectorAll('.page > div')];
 const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const STANDALONE = navigator.standalone === true || matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches;
+document.documentElement.classList.toggle('iphone', IOS);
 const THEME = new URLSearchParams(location.search).get('theme');
 
 /* ---------- what this phone keeps ---------- */
@@ -231,6 +237,12 @@ const photoStore = async (mode, act) => { const d = await db(); return new Promi
 const STAND = ['look-1.webp', 'look-2.webp'], MOST = 12;
 const sets = [[], []], turn = [0, 0], urls = ['', ''];
 const loadImage = (src) => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('unreadable')); i.src = src; });
+function lampSize(c) {
+  if (!IOS) return [24, 86];
+  const w = Math.ceil(document.documentElement.clientWidth * .6 / 10) + 2, h = Math.ceil(screen.height / 10) + 2;
+  c.style.width = w * 10 + 'px'; c.style.height = h * 10 + 'px';
+  return [w * 3, h * 3];
+}
 async function show(n, src, own, my) {
   const img = await loadImage(src);
   if (my !== turn[n]) { if (own) URL.revokeObjectURL(src); return; }   // another photo was tapped meanwhile
@@ -240,7 +252,7 @@ async function show(n, src, own, my) {
   cols[n].querySelector('img').src = src;
   pageBoxes[n].querySelector('img').src = src;
   // the light it throws on the room: a tiny copy, cut from the middle as the card is
-  const c = lamps[n].querySelector('canvas'), g = c.getContext('2d'); c.width = 24; c.height = 86;
+  const c = lamps[n].querySelector('canvas'), g = c.getContext('2d'); [c.width, c.height] = lampSize(c);
   const k = Math.max(c.width / img.naturalWidth, c.height / img.naturalHeight), w = img.naturalWidth * k, h = img.naturalHeight * k;
   g.drawImage(img, (c.width - w) / 2, (c.height - h) / 2, w, h);
   if (before.startsWith('blob:')) setTimeout(() => URL.revokeObjectURL(before), 1000);
@@ -321,7 +333,8 @@ const say = (t) => { $('err').textContent = t; $('err').hidden = false; };
 /* ---------- the layout, vote.tsx's own numbers ---------- */
 let W, H, cardH, viewBox;
 function layout() {
-  W = innerWidth; H = innerHeight;
+  // the page's own size, never innerWidth: on an iPhone that one shrinks with the slightest zoom
+  W = document.documentElement.clientWidth; H = $('vote').clientHeight || document.documentElement.clientHeight;
   const p = getComputedStyle($('probe')), insetTop = parseFloat(p.paddingTop) || 0, insetBottom = parseFloat(p.paddingBottom) || 0;
   const top = Math.max(insetTop, 28), tabInset = IOS && insetBottom ? 20 : insetBottom;
   const avail = H - 90 - 72;
@@ -476,12 +489,16 @@ function open(id) {
   clearTimeout(pushTimer); $('lit').classList.remove('on');
 }
 function enter(id) {
+  if (window.visualViewport && Math.abs(visualViewport.scale - 1) > .001) { const m = document.querySelector('meta[name=viewport]'), c = m.content; m.content = c + ', minimum-scale=1'; setTimeout(() => { m.content = c; }, 300); }
+  scrollTo(0, 0);
   if (!STANDALONE) document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }).catch(() => {});
   awake(); open(id); layout(); reset();
 }
 function leave() { lock?.release?.().catch(() => {}); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); open('prep'); }
-$('goVote').onclick = () => enter('vote');
-$('goPush').onclick = () => { readySound(); enter('push'); };
+let told = STANDALONE;
+const inside = (e) => { if (told) return false; told = true; e.currentTarget.before($('inside')); $('inside').hidden = false; return true; };
+$('goVote').onclick = (e) => { if (!inside(e)) enter('vote'); };
+$('goPush').onclick = (e) => { readySound(); if (!inside(e)) enter('push'); };
 const options = (id, key, attr) => { const bs = [...$(id).children]; const paint = () => bs.forEach((b) => b.classList.toggle('on', b.dataset[attr] === saved[key])); bs.forEach((b) => { b.onclick = () => { keep(key, b.dataset[attr]); paint(); }; }); paint(); };
 options('delay', 'delay', 's'); options('sound', 'sound', 'v'); options('lang', 'lang', 'l');
 $('home').hidden = STANDALONE;
@@ -495,7 +512,7 @@ addEventListener('appinstalled', () => { $('add').hidden = true; });
 
 addEventListener('resize', layout);
 document.addEventListener('contextmenu', (e) => { if (!e.target.closest('#prep')) e.preventDefault(); });
-['gesturestart', 'gesturechange'].forEach((n) => document.addEventListener(n, (e) => e.preventDefault()));
+['gesturestart', 'gesturechange', 'dblclick'].forEach((n) => document.addEventListener(n, (e) => e.preventDefault()));
 document.addEventListener('touchmove', (e) => { if (!e.target.closest('#prep')) e.preventDefault(); }, { passive: false });
 layout(); reset();
 if ('serviceWorker' in navigator && isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => {});
