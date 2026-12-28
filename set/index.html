@@ -1,0 +1,504 @@
+<!doctype html>
+<html lang="ar" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8">
+<title>Sheeq — جوال التصوير</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Sheeq set">
+<meta name="theme-color" content="#212020">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon.png">
+<style>
+@font-face { font-family: 'Cormorant'; src: url('CormorantGaramond_300Light.ttf'); font-weight: 300; }
+@font-face { font-family: 'PlexAr'; src: url('PlexArabic-Regular.ttf'); font-weight: 400; }
+@font-face { font-family: 'PlexAr'; src: url('PlexArabic-Medium.ttf'); font-weight: 500; }
+:root { --t1: #EFECE7; --t2: #B2B1B0; --t3: #91908F; --blush: #F2DFDA; --line: rgba(235,230,240,.10); --up: #312E2E; --gold: #D2A17C;
+  --smooth: cubic-bezier(.4,0,.2,1); --sys: -apple-system, BlinkMacSystemFont, 'Roboto', 'Segoe UI', sans-serif; }
+i { font-style: normal; }
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; overflow: hidden; background: #212020; overscroll-behavior: none; }
+body { font-family: var(--sys); color: var(--t1); -webkit-text-size-adjust: 100%; }
+button { font: inherit; color: inherit; background: none; border: 0; }
+.scr { position: fixed; inset: 0; display: none; overflow: hidden; }
+.scr.on { display: block; }
+#probe { position: fixed; visibility: hidden; padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); }
+
+/* ---------- the app's screens: nothing selects, nothing scrolls ---------- */
+#vote, #push { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: none; direction: ltr; }
+#vote { background: linear-gradient(180deg, #242323, #212020 50%, #1C1B1B); }
+.lamps, .lamps div, .lamps canvas { position: absolute; }
+.lamps { inset: 0; overflow: hidden; }
+.lamp { top: 0; bottom: 0; overflow: hidden; transition: width .45s var(--smooth), left .45s var(--smooth); }
+.lamp canvas { inset: -8%; width: 116%; height: 116%; filter: blur(26px); }
+.valley { top: 0; bottom: 0; width: 96px; margin-left: -48px; background: linear-gradient(90deg, #21202000, #212020D9, #21202000); transition: left .45s var(--smooth); }
+.veil { inset: 0; }
+.head { position: absolute; left: 0; right: 0; top: 0; display: flex; align-items: center; justify-content: space-between; padding: 0 16px 8px; }
+.head .word { font-family: 'Cormorant'; font-weight: 300; font-size: 30px; line-height: 37px; letter-spacing: 5px; padding: 6px 18px; margin: -6px 0; }
+.head svg { display: block; margin: 4px; }
+.band { position: absolute; left: 0; right: 0; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 15px; line-height: 22px; }
+.band b { font-weight: 500; color: var(--gold); }
+.row { position: absolute; left: 4px; right: 4px; display: flex; gap: 4px; }
+.col { flex: none; transition: width .45s var(--smooth); }
+.card { position: relative; width: 100%; border-radius: 18px; overflow: hidden; background: var(--up); box-shadow: 0 3px 10px rgba(0,0,0,.12); transition: opacity .1s; }
+.card.press { opacity: .95; }
+.card img, .page img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; -webkit-user-drag: none; }
+.glow { position: absolute; inset: 0; border: 3px solid #EED8D2; border-radius: 18px; opacity: 0; transition: opacity .15s; }
+.picked .glow { opacity: .75; }
+.foot { height: 30px; margin-bottom: 8px; padding: 0 8px; display: flex; align-items: center; justify-content: space-between; }
+.name { font-size: 11px; font-weight: 500; color: var(--t2); opacity: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-right: 8px; }
+.chosen .name { opacity: 1; transition: opacity .25s; }
+.done .name { color: #D9C4BF; }
+.vs { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 5px 12px; border-radius: 20px; background: rgba(7,6,5,.68);
+  font-family: 'Cormorant'; font-weight: 300; font-size: 18px; line-height: 22px; letter-spacing: 6px; color: var(--gold); }
+.under { position: absolute; left: 0; right: 0; text-align: center; font-size: 11px; line-height: 14px; color: var(--t3); }
+.under span { display: block; font-size: 13px; line-height: 40px; margin-top: 4px; }
+.chosen .vs, .chosen .under { visibility: hidden; }
+.bar { position: absolute; left: 4px; right: 4px; display: flex; gap: 4px; opacity: 0; pointer-events: none; transition: opacity .22s .15s; }
+.done .bar { opacity: 1; pointer-events: auto; }
+.bar > div { flex: 1; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; gap: 5px; font-size: 13px; font-weight: 500; color: var(--blush); background: var(--up); border: 1px solid var(--line); }
+.bar .next { background: #D2BCB7; border: 0; color: #141210; font-weight: 700; }
+.tabs { position: absolute; left: 0; right: 0; bottom: 0; background: #1A1919; border-top: .5px solid var(--line); display: flex; }
+.tabs > div { flex: 1; height: 72px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; line-height: 16px; color: var(--t3); }
+.tabs .on { color: var(--blush); }
+.tabs .on svg { transform: scale(1.12); }
+.tabs .fab { width: 56px; height: 56px; border-radius: 28px; background: #D2BCB7; display: flex; align-items: center; justify-content: center; }
+
+/* the app in Arabic: everything mirrors but the two photos and the wordmark */
+.ar .head, .ar .foot, .ar .bar, .ar .tabs, .ar .band, .ar .under, .ar .note { direction: rtl; }
+.head .word, .name { direction: ltr; }
+.ar .name { margin: 0 0 0 8px; }
+.ar .x { right: auto; left: 16px; }
+
+/* the photo, whole */
+.viewer { position: absolute; inset: 0; background: #0C0C0B; opacity: 0; pointer-events: none; transition: opacity .3s; overflow: hidden; }
+.viewer.open { opacity: 1; pointer-events: auto; }
+.pages { position: absolute; inset: 0; }
+.pages.ease { transition: transform .3s var(--smooth); }
+.page { position: absolute; top: 0; bottom: 0; width: 100%; overflow: hidden; }
+.page div { position: absolute; left: 0; right: 0; }
+.page div.ease { transition: transform .25s var(--smooth); }
+.page img { object-fit: contain; }
+.x { position: absolute; right: 16px; width: 36px; height: 36px; border-radius: 18px; background: rgba(255,255,255,.15); display: flex; align-items: center; justify-content: center; }
+.dots { position: absolute; left: 0; right: 0; display: flex; justify-content: center; gap: 8px; }
+.dots i { width: 6px; height: 6px; border-radius: 3px; background: var(--t3); }
+.dots i.on { background: var(--t1); }
+
+/* ---------- the notification ---------- */
+#push { background: #000; }
+.lit { position: absolute; inset: 0; opacity: 0; background: radial-gradient(120% 70% at 72% 88%, rgba(201,143,123,.55), rgba(201,143,123,0) 70%), radial-gradient(110% 60% at 20% 8%, rgba(108,133,126,.8), rgba(108,133,126,0) 72%), linear-gradient(165deg, #3E504C, #26302F 58%, #4C3A35); }
+.lit.on { opacity: 1; transition: opacity .35s; }
+.note { position: absolute; left: 12px; right: 12px; top: 43%; display: flex; align-items: center; gap: 12px; padding: 14px 16px 14px 14px; border-radius: 24px; background: rgba(246,240,237,.94); color: #171413;
+  opacity: 0; transform: translateY(16px) scale(.95); }
+.lit.on .note { opacity: 1; transform: none; transition: opacity .28s .18s, transform .5s .18s cubic-bezier(.2,1.25,.4,1); }
+.note img { width: 42px; height: 42px; border-radius: 10px; flex: none; }
+.note p { font-size: 12.5px; line-height: 17px; color: #6A5F5B; display: flex; justify-content: space-between; }
+.note div { flex: 1; min-width: 0; }
+.note b { display: block; font-weight: 600; font-size: 17px; line-height: 23px; white-space: nowrap; }
+
+/* ---------- preparing ---------- */
+#prep { direction: rtl; overflow-y: auto; -webkit-overflow-scrolling: touch; font-family: 'PlexAr', var(--sys); background: linear-gradient(180deg, #282727, #1C1B1B); }
+#prep .in { max-width: 460px; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 22px) 22px calc(env(safe-area-inset-bottom) + 34px); }
+#prep h1 { font-weight: 500; font-size: 23px; line-height: 1.5; color: var(--blush); }
+#prep h2 { font-weight: 500; font-size: 13px; color: var(--t3); margin: 22px 0 8px; }
+#prep p { font-size: 14.5px; line-height: 1.8; color: var(--t2); }
+#prep p b { font-weight: 500; color: var(--t1); }
+.two { direction: ltr; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+.pick { position: relative; display: block; aspect-ratio: 190 / 400; border-radius: 18px; overflow: hidden; background: var(--up); }
+.pick img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pick.stand img { opacity: .45; }
+.pick span { position: absolute; left: 0; right: 0; bottom: 0; padding: 30px 8px 12px; text-align: center; direction: rtl; font-size: 14px; line-height: 1.5; color: #fff; background: linear-gradient(180deg, transparent, rgba(0,0,0,.72)); }
+.pick input { position: absolute; inset: 0; opacity: 0; font-size: 40px; }
+.pick em { font-style: normal; }
+.thumbs { direction: ltr; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
+.thumbs button { position: relative; aspect-ratio: 3 / 5; border-radius: 8px; overflow: hidden; opacity: .55; }
+.thumbs button img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.thumbs button.on { opacity: 1; box-shadow: 0 0 0 2px #212020, 0 0 0 4px var(--blush); }
+.thumbs .out { grid-column: 1 / -1; aspect-ratio: auto; height: 34px; border-radius: 17px; opacity: 1; font-family: 'PlexAr', var(--sys); font-size: 12.5px; color: var(--t2); direction: rtl; }
+.at { margin-top: 8px; display: flex; align-items: center; border: 1px solid rgba(242,223,218,.24); border-radius: 12px; padding: 0 12px; font-family: var(--sys); color: var(--t3); }
+.at input { flex: 1; min-width: 0; height: 44px; background: none; border: 0; outline: 0; color: var(--t1); font: 16px var(--sys); direction: ltr; padding-left: 2px; }
+.go { display: block; width: 100%; min-height: 56px; margin-top: 10px; border-radius: 28px; background: var(--blush); color: #141210; font-weight: 500; font-size: 16.5px; }
+.go.two2 { background: none; border: 1px solid rgba(242,223,218,.4); color: var(--blush); }
+.opt { display: flex; gap: 8px; margin-top: 10px; }
+.opt button { flex: 1; height: 44px; border-radius: 22px; border: 1px solid var(--line); font-size: 14px; color: var(--t2); }
+.opt button.on { border-color: rgba(242,223,218,.5); color: var(--blush); background: rgba(242,223,218,.08); }
+.ios { border: 1px solid rgba(242,223,218,.3); border-radius: 14px; background: rgba(242,223,218,.06); padding: 12px 15px; margin-top: 14px; }
+.err { color: #E9A39A !important; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div id="probe"></div>
+
+<!-- ---------- preparing ---------- -->
+<div class="scr on" id="prep"><div class="in">
+  <h1>جوال التصوير</h1>
+  <p>الصور تبقى في هذا الجوال، وما تنرسل لأي مكان.</p>
+  <div class="ios" id="home" hidden><p><b>قبل أي شي:</b> <span id="how"></span> ثم «إضافة إلى الشاشة الرئيسية»، وافتحوا الصفحة من الأيقونة. كذا تختفي كل رسائل المتصفح. وبعدها اختاروا الصورتين من هناك.</p><button class="go" id="add" hidden>أضيفوها للشاشة الرئيسية</button></div>
+
+  <h2>الصورتين والأسماء اللي تطلع على الشاشة</h2>
+  <div class="two">
+    <div><label class="pick stand" id="pick1"><img alt=""><span>سلوى<br><em>المسوا لإضافة الصور</em></span><input type="file" accept="image/*" multiple id="file1"></label>
+      <div class="thumbs" id="thumbs1" hidden></div>
+      <div class="at">@<input id="name1" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false" maxlength="20" aria-label="اسم سلوى على الشاشة"></div></div>
+    <div><label class="pick stand" id="pick2"><img alt=""><span>إطلالة اعتدال<br><em>المسوا لإضافة الصور</em></span><input type="file" accept="image/*" multiple id="file2"></label>
+      <div class="thumbs" id="thumbs2" hidden></div>
+      <div class="at">@<input id="name2" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false" maxlength="20" aria-label="الاسم الثاني على الشاشة"></div></div>
+  </div>
+  <p id="busy" hidden style="margin-top:10px">لحظة، نجهّز الصور…</p>
+  <p style="margin-top:12px"><b>صوّروا بكاميرا الجوال العادية، مو من داخل الصفحة:</b> الصورة اللي تنأخذ من هنا ممكن ما تنحفظ في ألبومكم. أضيفوا أكثر من صورة، ولمسة على المصغّرة تبدّل اللي تطلع في التصويت.</p>
+  <p style="margin-top:8px">اكتبوا اليوزر زي ما هو في Sheeq بالضبط. والاسم الثاني يكون أي اسم تختاره اعتدال.</p>
+  <p class="err" id="err" hidden></p>
+
+  <h2>جوال اعتدال</h2>
+  <button class="go" id="goVote">شاشة التصويت</button>
+  <p style="margin-top:8px">لمسة على كلمة <bdi>Sheeq?</bdi> ترجّع الشاشة من البداية، وبعد الاختيار زر «التالي» يرجّعها بعد. <b>ضغطة مطوّلة على الكلمة ترجّعكم هنا.</b></p>
+
+  <h2>جوال سلوى</h2>
+  <button class="go two2" id="goPush">شاشة التنبيه</button>
+  <div class="opt" id="delay"><button data-s="3">بعد 3 ثواني</button><button data-s="5">5 ثواني</button><button data-s="8">8 ثواني</button></div>
+  <div class="opt" id="sound"><button data-v="1">مع الصوت</button><button data-v="0">بدون صوت</button></div>
+  <p style="margin-top:8px">الشاشة تكون سودا. لمسة وحدة، ويطلع التنبيه بعد الوقت اللي اخترتوه. لمسة ثانية تعيده. <b>ضغطة مطوّلة ترجّعكم هنا.</b></p>
+
+  <h2>لغة الشاشتين</h2>
+  <div class="opt" id="lang"><button data-l="ar">عربي</button><button data-l="en">English</button></div>
+</div></div>
+
+<!-- ---------- the vote screen ---------- -->
+<div class="scr" id="vote">
+  <div class="lamps"><div class="lamp" id="lamp1"><canvas></canvas></div><div class="lamp" id="lamp2"><canvas></canvas></div><div class="valley"></div><div class="veil"></div></div>
+  <div class="head">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#EFECE7" stroke-linecap="round" stroke-linejoin="round"><path d="M5,17 C5,17 5,10 12,10 C19,10 19,17 19,17 Z"/><path d="M12 7V10M3.500 17H20.500"/><circle cx="12" cy="6.500" r="1"/><path d="M10,17 Q10,19.500 12,19.500 Q14,19.500 14,17"/></svg>
+    <div class="word" id="word">Sheeq?</div>
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#EFECE7" stroke-linecap="round"><circle cx="12" cy="7.500" r="3.500"/><path d="M4,20 Q4,14 12,14 Q20,14 20,20"/></svg>
+  </div>
+  <div class="band" id="band"></div>
+  <div class="row" id="row">
+    <div class="col" id="col1"><div class="card"><img alt=""><div class="glow"></div></div><div class="foot"><div class="name"></div><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#91908F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/></svg></div></div>
+    <div class="col" id="col2"><div class="card"><img alt=""><div class="glow"></div></div><div class="foot"><div class="name"></div><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#91908F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/></svg></div></div>
+    <div class="vs">VS</div>
+  </div>
+  <div class="under" id="under"><i data-w="hint"></i><span data-w="skip"></span></div>
+  <div class="bar" id="bar">
+    <div><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#F2DFDA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.500a8.380 8.380 0 0 1-.9 3.800 8.500 8.500 0 0 1-7.600 4.700 8.380 8.380 0 0 1-3.800-.9L3 21l1.900-5.700a8.380 8.380 0 0 1-.9-3.800 8.500 8.500 0 0 1 4.700-7.600 8.380 8.380 0 0 1 3.800-.9h.5a8.480 8.480 0 0 1 8 8v.5z"/></svg><i data-w="comment"></i></div>
+    <div class="next" id="next"><i data-w="next"></i><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#141210" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></div>
+  </div>
+  <div class="tabs" id="tabs">
+    <div class="on"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x=".75" y="2" width="9.500" height="20" rx="2"/><rect x="13.750" y="2" width="9.500" height="20" rx="2"/></svg><i data-w="vote"></i></div>
+    <div><div class="fab"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#141210" stroke-width="1.500" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7.600 C12 5.900 10.800 5.600 10.800 4.800 a1.100 1.100 0 1 1 1.600 -0.400"/><path d="M12 7.600 L4.200 15 L19.800 15 Z"/></svg></div></div>
+    <div><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.200" stroke-linejoin="round"><path d="M6.500 2.750h11a.75.75 0 0 1 .75.75V21l-6.250-4.250L5.750 21V3.500a.75.75 0 0 1 .75-.75Z"/></svg><i data-w="themes"></i></div>
+  </div>
+  <div class="viewer" id="viewer">
+    <div class="pages" id="pages"><div class="page"><div><img alt=""></div></div><div class="page" style="left:100%"><div><img alt=""></div></div></div>
+    <div class="x" id="x"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></div>
+    <div class="dots" id="dots"><i></i><i></i></div>
+  </div>
+</div>
+
+<!-- ---------- the notification ---------- -->
+<div class="scr" id="push"><div class="lit" id="lit"><div class="note"><img src="icon.png" alt=""><div><p><span>Sheeq</span><span data-w="now"></span></p><b data-w="push"></b></div></div></div></div>
+
+<script>
+'use strict';
+const $ = (id) => document.getElementById(id);
+const cols = [$('col1'), $('col2')], lamps = [$('lamp1'), $('lamp2')];
+const pageBoxes = [...document.querySelectorAll('.page > div')];
+const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const STANDALONE = navigator.standalone === true || matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches;
+const THEME = new URLSearchParams(location.search).get('theme');
+
+/* ---------- what this phone keeps ---------- */
+const saved = { name1: 'salwa', name2: 'etidal', delay: '5', sound: '1', lang: 'ar', pick1: '', pick2: '' };
+for (const k of Object.keys(saved)) { try { saved[k] = localStorage.getItem('set_' + k) || saved[k]; } catch { /* a private window */ } }
+const keep = (k, v) => { saved[k] = v; try { localStorage.setItem('set_' + k, v); } catch { /* lasts until the page closes */ } };
+const startPick = [saved.pick1, saved.pick2];
+const db = () => new Promise((res, rej) => {
+  const r = indexedDB.open('sheeq-set', 1);
+  r.onupgradeneeded = () => r.result.createObjectStore('photos');
+  r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+});
+const photoStore = async (mode, act) => { const d = await db(); return new Promise((res, rej) => {
+  const t = d.transaction('photos', mode), q = act(t.objectStore('photos'));
+  t.oncomplete = () => { d.close(); res(q.result); }; t.onerror = t.onabort = () => { d.close(); rej(t.error); };
+}); };
+
+/* ---------- the two photos ---------- */
+// Each look keeps up to 12 photos; one of them is on the vote screen. In the store: 't0-…' a thumbnail, 'p0-…' the photo.
+const STAND = ['look-1.webp', 'look-2.webp'], MOST = 12;
+const sets = [[], []], turn = [0, 0], urls = ['', ''];
+const loadImage = (src) => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('unreadable')); i.src = src; });
+async function show(n, src, own, my) {
+  const img = await loadImage(src);
+  if (my !== turn[n]) { if (own) URL.revokeObjectURL(src); return; }   // another photo was tapped meanwhile
+  const before = urls[n]; urls[n] = src;
+  $('pick' + (n + 1)).classList.toggle('stand', !own);
+  $('pick' + (n + 1)).querySelector('img').src = src;
+  cols[n].querySelector('img').src = src;
+  pageBoxes[n].querySelector('img').src = src;
+  // the light it throws on the room: a tiny copy, cut from the middle as the card is
+  const c = lamps[n].querySelector('canvas'), g = c.getContext('2d'); c.width = 24; c.height = 86;
+  const k = Math.max(c.width / img.naturalWidth, c.height / img.naturalHeight), w = img.naturalWidth * k, h = img.naturalHeight * k;
+  g.drawImage(img, (c.width - w) / 2, (c.height - h) / 2, w, h);
+  if (before.startsWith('blob:')) setTimeout(() => URL.revokeObjectURL(before), 1000);
+}
+async function select(n, item) {
+  const my = ++turn[n];
+  keep('pick' + (n + 1), item ? item.id : ''); paint(n);
+  if (!item) return show(n, STAND[n], false, my);
+  const blob = item.blob ?? new Blob([await photoStore('readonly', (s) => s.get('p' + item.id))], { type: 'image/jpeg' });
+  return show(n, URL.createObjectURL(blob), true, my);
+}
+function paint(n) {
+  const box = $('thumbs' + (n + 1)), on = saved['pick' + (n + 1)];
+  box.hidden = !sets[n].length;
+  box.replaceChildren(...sets[n].map((item, i) => {
+    const b = document.createElement('button'), im = document.createElement('img');
+    im.src = item.thumb; im.alt = ''; b.append(im); b.ariaLabel = 'صورة ' + (i + 1); b.classList.toggle('on', item.id === on);
+    b.onclick = () => select(n, item).catch(() => say('ما قدرنا نفتح هذي الصورة. أضيفوها من جديد.'));
+    return b;
+  }));
+  if (sets[n].length) {
+    const out = document.createElement('button'); out.className = 'out'; out.textContent = 'شيلوا المختارة من الصفحة';
+    out.onclick = () => drop(n); box.append(out);
+  }
+  $('pick' + (n + 1)).querySelector('em').textContent = sets[n].length ? 'المسوا لإضافة صور ثانية' : 'المسوا لإضافة الصور';
+}
+// From the page only: the phone's album is never touched.
+function drop(n) {
+  const at = sets[n].findIndex((x) => x.id === saved['pick' + (n + 1)]); if (at < 0) return;
+  const [gone] = sets[n].splice(at, 1);
+  photoStore('readwrite', (s) => { s.delete('t' + gone.id); return s.delete('p' + gone.id); }).catch(() => {});
+  select(n, sets[n][Math.min(at, sets[n].length - 1)]).catch(() => {});
+}
+const sized = (img, long, quality) => new Promise((res, rej) => {
+  const k = Math.min(1, long / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
+  c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  c.toBlob((b) => { c.width = c.height = 0; b ? res(b) : rej(new Error('no copy')); }, 'image/jpeg', quality);   // emptied: an iPhone runs out of canvases
+});
+async function add(n, files) {
+  if (!files.length) return;
+  $('err').hidden = true; $('busy').hidden = false;
+  let bad = 0, unkept = 0, last = null; const room = MOST - sets[n].length;
+  for (const file of files.slice(0, room)) {                 // one at a time: these are big photos
+    const raw = URL.createObjectURL(file);
+    try {
+      const img = await loadImage(raw);                      // turned upright by the browser
+      const blob = await sized(img, 3600, .93), small = await sized(img, 260, .8);
+      const thumb = await new Promise((r) => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(small); });
+      const item = { id: `${n}-${Date.now()}-${sets[n].length}`, thumb, blob };
+      // kept as bytes: some iPhones refuse a Blob in the store
+      const bytes = await blob.arrayBuffer();
+      await photoStore('readwrite', (s) => { s.put(thumb, 't' + item.id); return s.put(bytes, 'p' + item.id); }).catch(() => { unkept++; });
+      sets[n].push(item); last = item; paint(n);
+    } catch { bad++; } finally { URL.revokeObjectURL(raw); }
+  }
+  $('busy').hidden = true;
+  if (last) await select(n, last).catch(() => { bad++; });
+  if (files.length > room) say(`كل إطلالة تاخذ ${MOST} صورة بالكثير. شيلوا وحدة وأضيفوا الثانية.`);
+  else if (bad) say(files.length > 1 ? 'فيه صور ما قدرنا نفتحها. جرّبوا ترسلونها من جديد كصور JPG.' : 'ما قدرنا نفتح هذي الصورة. جرّبوا ترسلونها من جديد كصورة JPG.');
+  else if (unkept) say('الصور ظاهرة، لكن الجوال ما حفظها. لا تسكّرون الصفحة قبل ما تخلّصون.');
+}
+const say = (t) => { $('err').textContent = t; $('err').hidden = false; };
+[0, 1].forEach((n) => {
+  $('file' + (n + 1)).addEventListener('change', (e) => { const files = [...e.target.files]; e.target.value = ''; add(n, files); });
+  const f = $('name' + (n + 1)); f.value = saved['name' + (n + 1)];
+  f.addEventListener('input', () => keep('name' + (n + 1), f.value.trim().replace(/^@/, '')));
+  select(n, null).catch(() => {});
+});
+
+(async () => {
+  const thumbKeys = IDBKeyRange.bound('t', 'u');
+  const keys = await photoStore('readonly', (s) => s.getAllKeys(thumbKeys)), thumbs = await photoStore('readonly', (s) => s.getAll(thumbKeys));
+  keys.forEach((k, i) => { const id = k.slice(1); sets[Number(id[0])]?.push({ id, thumb: thumbs[i] }); });
+  for (const n of [0, 1]) if (sets[n].length) await select(n, sets[n].find((x) => x.id === startPick[n]) ?? sets[n].at(-1)).catch(() => {});
+})().catch(() => {});
+
+/* ---------- the layout, vote.tsx's own numbers ---------- */
+let W, H, cardH, viewBox;
+function layout() {
+  W = innerWidth; H = innerHeight;
+  const p = getComputedStyle($('probe')), insetTop = parseFloat(p.paddingTop) || 0, insetBottom = parseFloat(p.paddingBottom) || 0;
+  const top = Math.max(insetTop, 28), tabInset = IOS && insetBottom ? 20 : insetBottom;
+  const avail = H - 90 - 72;
+  cardH = Math.max(100, Math.min(Math.floor(avail * .66), avail - 56));
+  const rest = Math.max(0, avail - cardH - 40), padTop = rest * .382;
+  const headH = top + 8 + 37 + 8, rowTop = headH + padTop;
+  document.querySelector('.head').style.paddingTop = top + 8 + 'px';
+  $('band').style.top = headH + 'px'; $('band').style.height = padTop + 'px';
+  $('row').style.top = rowTop + 'px';
+  cols.forEach((c) => { c.querySelector('.card').style.height = cardH + 'px'; });
+  document.querySelector('.vs').style.top = (cardH + 38) / 2 + 'px';
+  $('under').style.top = rowTop + cardH + 38 + 'px';
+  $('bar').style.bottom = 72 + tabInset + 14 + 'px';
+  $('tabs').style.paddingBottom = tabInset + 'px';
+  const a = Math.min(.6, (90 + padTop) / H) * 100, b = Math.max(a + 5, Math.min(95, (90 + padTop + cardH + 40) / H * 100));
+  document.querySelector('.veil').style.background = `linear-gradient(180deg, #242323F0 0%, #212020D6 ${a}%, #212020D6 ${b}%, #1C1B1BF0 100%)`;
+  const vt = Math.max(insetTop, 20) + 52, vb = insetBottom + 36;
+  viewBox = { cx: W / 2, cy: vt + (H - vt - vb) / 2, w: W, h: H - vt - vb };
+  pageBoxes.forEach((d) => { d.style.top = vt + 'px'; d.style.height = viewBox.h + 'px'; });
+  $('x').style.top = Math.max(insetTop, 20) + 8 + 'px'; $('dots').style.bottom = insetBottom + 16 + 'px';
+  widths();
+}
+let picked = null;
+function widths() {
+  const total = W - 12, major = Math.floor(total * .55);
+  const w1 = picked === 0 ? major : picked === 1 ? total - major : Math.floor(total / 2), w2 = picked === null ? w1 : total - w1;
+  cols[0].style.width = w1 + 'px'; cols[1].style.width = w2 + 'px';
+  const seam = w1 + 6;
+  lamps[0].style.left = 0; lamps[0].style.width = seam + 'px'; lamps[1].style.left = seam + 'px'; lamps[1].style.width = W - seam + 'px';
+  document.querySelector('.valley').style.left = seam + 'px';
+}
+
+/* ---------- the app's own words, ar.json and en.json ---------- */
+const WORDS = {
+  ar: { hint: 'الأسماء تبان بعد اختيارك', skip: 'تخطي', comment: 'تعليق', next: 'التالي', vote: 'التصويت', themes: 'الثيمات', now: 'الآن', push: 'أحدهم فضّل إطلالتك', week: 'ثيمة الأسبوع', go: '‹' },
+  en: { hint: 'Names show after you choose', skip: 'Skip', comment: 'Comment', next: 'Next', vote: 'Vote', themes: 'Themes', now: 'now', push: 'Someone picked your look', week: "This week's theme", go: '›' },
+};
+function speak() {
+  const w = WORDS[saved.lang] ?? WORDS.ar;
+  document.querySelectorAll('[data-w]').forEach((e) => { e.textContent = w[e.dataset.w]; });
+  [$('vote'), $('push')].forEach((e) => { e.classList.toggle('ar', w === WORDS.ar); e.lang = saved.lang; });
+  return w;
+}
+
+/* ---------- a take ---------- */
+let doneTimer;
+function reset() {
+  clearTimeout(doneTimer); picked = null;
+  $('vote').classList.remove('chosen', 'done');
+  cols.forEach((c, i) => { c.classList.remove('picked'); c.querySelector('.name').textContent = '@' + (saved['name' + (i + 1)] || ' '); });
+  const w = speak(); $('band').innerHTML = '';
+  if (THEME) { const b = document.createElement('b'); b.textContent = w.week; $('band').append(b, '\u00a0\u00a0·\u00a0\u00a0' + THEME + '\u00a0\u00a0' + w.go); }
+  closeViewer(); widths();
+}
+function vote(n) {
+  if (picked !== null) return;
+  picked = n; cols[n].classList.add('picked'); $('vote').classList.add('chosen'); widths();
+  doneTimer = setTimeout(() => $('vote').classList.add('done'), 600);   // the server's answer, in the app
+}
+
+/* A press: a tap, or a hold of half a second. The finger that opened the photo by holding never closes it. */
+function press(el, onTap, onHold, ms = 500) {
+  let id = null, x, y, timer, held;
+  const off = () => { clearTimeout(timer); id = null; el.classList.remove('press'); };
+  el.addEventListener('pointerdown', (e) => {
+    if (id !== null) { off(); return; }
+    id = e.pointerId; x = e.clientX; y = e.clientY; held = false; el.classList.add('press');
+    if (onHold) timer = setTimeout(() => { held = true; el.classList.remove('press'); onHold(); }, ms);
+  });
+  el.addEventListener('pointermove', (e) => { if (e.pointerId === id && !held && Math.hypot(e.clientX - x, e.clientY - y) > 12) off(); });
+  el.addEventListener('pointerup', (e) => { if (e.pointerId !== id) return; const tap = !held; off(); if (tap) onTap?.(); });
+  el.addEventListener('pointercancel', off);
+}
+cols.forEach((c, n) => press(c.querySelector('.card'), () => vote(n), () => openViewer(n)));
+press($('word'), reset, () => leave(), 900);
+press($('next'), reset);
+
+/* ---------- the photo, whole: photoZoom.ts ---------- */
+const MAX = 2; let shown = 0, pose = { s: 1, x: 0, y: 0 }, grip = null, heldZoom = false, slide = null, start = null;
+const fingers = new Map();
+function openViewer(n) { shown = n; whole(false); place(0, false); fingers.clear(); grip = slide = start = null; heldZoom = false; $('viewer').classList.add('open'); }
+function closeViewer() { $('viewer').classList.remove('open'); fingers.clear(); start = null; }
+function place(dx, ease) { $('pages').classList.toggle('ease', ease); $('pages').style.transform = `translateX(${-shown * W + dx}px)`; [...$('dots').children].forEach((d, i) => d.classList.toggle('on', i === shown)); }
+function draw(ease) { pageBoxes.forEach((d, i) => { d.classList.toggle('ease', ease); d.style.transform = i === shown ? `translate(${pose.x}px, ${pose.y}px) scale(${pose.s})` : ''; }); }
+function whole(ease) { pose = { s: 1, x: 0, y: 0 }; draw(ease); }
+const hold = () => { const [a, b] = [...fingers.values()]; return { n: fingers.size, x: b ? (a.x + b.x) / 2 : a.x, y: b ? (a.y + b.y) / 2 : a.y, d: b ? Math.hypot(b.x - a.x, b.y - a.y) : 0, pose: { ...pose } }; };
+const view = $('viewer');
+view.addEventListener('pointerdown', (e) => {
+  if (e.target.closest('#x') || fingers.size > 1) return;
+  try { view.setPointerCapture(e.pointerId); } catch { /* the finger already left */ }
+  fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (fingers.size === 1) { heldZoom = false; slide = null; start = { x: e.clientX, y: e.clientY, t: performance.now() }; }
+  else { heldZoom = true; if (slide !== null) { slide = null; place(0, true); } }
+  grip = hold();
+});
+view.addEventListener('pointermove', (e) => {
+  if (!fingers.has(e.pointerId)) return;
+  fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  const now = hold();
+  if (fingers.size === 1 && pose.s <= 1.01) {               // whole: one finger goes to the other photo
+    if (heldZoom) return;
+    const dx = e.clientX - start.x;
+    if (slide === null && Math.abs(dx) > 8) slide = 0;
+    if (slide !== null) { slide = (shown === 0 && dx > 0) || (shown === 1 && dx < 0) ? 0 : dx; place(slide, false); }
+    return;
+  }
+  if (fingers.size === 1 && !heldZoom && Math.hypot(e.clientX - start.x, e.clientY - start.y) < 4) return;
+  heldZoom = true;
+  const f = grip.pose, ratio = now.n === 2 ? now.d / Math.max(1, grip.d) : 1, s = Math.min(MAX, Math.max(1, f.s * ratio));
+  const px = (grip.x - viewBox.cx - f.x) / f.s, py = (grip.y - viewBox.cy - f.y) / f.s, mx = viewBox.w * (s - 1) / 2, my = viewBox.h * (s - 1) / 2;
+  pose = { s, x: Math.min(mx, Math.max(-mx, now.x - viewBox.cx - px * s)), y: Math.min(my, Math.max(-my, now.y - viewBox.cy - py * s)) };
+  draw(false);
+});
+function lift(e, cancelled) {
+  if (!fingers.delete(e.pointerId)) return;
+  if (fingers.size) { grip = hold(); return; }              // the finger that stays takes a new hold: no jump
+  if (heldZoom) { if (pose.s < 1.05) whole(true); return; }
+  if (slide !== null) { const go = Math.abs(slide) > W * .3 || (Math.abs(slide) > 24 && performance.now() - start.t < 250); if (go && !cancelled) shown = slide < 0 ? 1 : 0; slide = null; place(0, true); return; }
+  if (cancelled) return;
+  if (pose.s > 1.01) whole(true); else closeViewer();
+}
+view.addEventListener('pointerup', (e) => lift(e, false));
+view.addEventListener('pointercancel', (e) => lift(e, true));
+press($('x'), closeViewer);
+
+/* ---------- the notification ---------- */
+let audio, bell, pushTimer;
+async function readySound() {
+  try {
+    audio ??= new (window.AudioContext || window.webkitAudioContext)();
+    if (audio.state !== 'running') await audio.resume();
+    bell ??= await audio.decodeAudioData(await (await fetch('social.mp3')).arrayBuffer());
+  } catch { /* the light still comes */ }
+}
+function arm() {
+  clearTimeout(pushTimer); $('lit').classList.remove('on');
+  readySound();
+  pushTimer = setTimeout(() => {
+    $('lit').classList.add('on');
+    if (saved.sound === '1' && bell && audio.state === 'running') { const s = audio.createBufferSource(); s.buffer = bell; s.connect(audio.destination); s.start(); }
+  }, Number(saved.delay) * 1000);
+}
+press($('push'), arm, () => leave(), 1200);
+
+/* ---------- moving between them ---------- */
+let lock;
+async function awake() { try { lock = await navigator.wakeLock?.request('screen'); } catch { /* the phone's own auto-lock setting covers it */ } }
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('prep').classList.contains('on')) awake(); });
+function open(id) {
+  document.activeElement?.blur();
+  document.querySelectorAll('.scr').forEach((s) => s.classList.toggle('on', s.id === id));
+  clearTimeout(pushTimer); $('lit').classList.remove('on');
+}
+function enter(id) {
+  if (!STANDALONE) document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }).catch(() => {});
+  awake(); open(id); layout(); reset();
+}
+function leave() { lock?.release?.().catch(() => {}); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); open('prep'); }
+$('goVote').onclick = () => enter('vote');
+$('goPush').onclick = () => { readySound(); enter('push'); };
+const options = (id, key, attr) => { const bs = [...$(id).children]; const paint = () => bs.forEach((b) => b.classList.toggle('on', b.dataset[attr] === saved[key])); bs.forEach((b) => { b.onclick = () => { keep(key, b.dataset[attr]); paint(); }; }); paint(); };
+options('delay', 'delay', 's'); options('sound', 'sound', 'v'); options('lang', 'lang', 'l');
+$('home').hidden = STANDALONE;
+$('how').textContent = IOS ? 'زر المشاركة،' : 'قائمة المتصفح (النقاط الثلاث)،';
+
+// Android's own "Install" bar would cover the photos: held back, and offered as our button
+let install;
+addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); install = e; $('add').hidden = false; });
+$('add').onclick = async () => { const e = install; install = null; $('add').hidden = true; try { await e?.prompt(); } catch { /* the browser's menu still has it */ } };
+addEventListener('appinstalled', () => { $('add').hidden = true; });
+
+addEventListener('resize', layout);
+document.addEventListener('contextmenu', (e) => { if (!e.target.closest('#prep')) e.preventDefault(); });
+['gesturestart', 'gesturechange'].forEach((n) => document.addEventListener(n, (e) => e.preventDefault()));
+document.addEventListener('touchmove', (e) => { if (!e.target.closest('#prep')) e.preventDefault(); }, { passive: false });
+layout(); reset();
+if ('serviceWorker' in navigator && isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>

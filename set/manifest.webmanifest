@@ -1,0 +1,1 @@
+{ "name": "Sheeq set", "short_name": "Sheeq set", "start_url": "./", "scope": "./", "display": "fullscreen", "orientation": "portrait", "background_color": "#212020", "theme_color": "#212020", "icons": [{ "src": "icon.png", "sizes": "180x180", "type": "image/png" }] }
