@@ -35,10 +35,10 @@ button { font: inherit; color: inherit; background: none; border: 0; }
 .viewer .cap { background-color: #0C0C0B; display: none; }
 .viewer.open .cap, .lit.on .cap { display: block; }
 #vote:has(.viewer.open) > .cap, #push:has(.lit.on) > .cap { display: none; }
-.lit .cap { background-color: #526661; display: none; }
+.lit .cap { background-color: #2C1D1B; display: none; }
 .melt { position: absolute; left: 0; right: 0; top: var(--off, 0px); height: 26px; display: none; }   /* the strip's colour melts into the page */
 .icon .melt { display: block; }
-.lit .melt { height: 190px; background: linear-gradient(180deg, #526661, #52666100); }
+.lit .melt { height: 190px; background: linear-gradient(180deg, #2C1D1B, #2C1D1B00); }
 .under-clock, .under-clock body { height: 100vh; }
 #probe { position: fixed; visibility: hidden; padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); }
 
@@ -108,7 +108,14 @@ button { font: inherit; color: inherit; background: none; border: 0; }
 
 /* ---------- the notification ---------- */
 #push { background: #000; }
-.lit { position: absolute; inset: 0; opacity: 0; background: radial-gradient(120% 70% at 72% 88%, rgba(201,143,123,.55), rgba(201,143,123,0) 70%), radial-gradient(110% 60% at 20% 8%, rgba(108,133,126,.8), rgba(108,133,126,0) 72%), linear-gradient(165deg, #3E504C, #26302F 58%, #4C3A35); }
+/* the wallpaper: one warm light right behind the line, on a dark warm wall, close to the light that comes on behind the app's icon at the end of
+   the ad. An iPhone's card is glass and shows the wall through it, so the line must never land on the wall's dark part. --x, --y = the middle of
+   the words; the light is softer on an iPhone, where the words are white on that glass (6.5:1) */
+.lit { --x: 43%; --y: calc(43% + 35px); position: absolute; inset: 0; opacity: 0; background: linear-gradient(180deg, #2C1D1B, #241918 50%, #1B1413); }
+.ar .lit { --x: 57%; }
+.iphone .lit { --y: calc(100% - 383px); }
+.lit::before { content: ''; position: absolute; inset: 0; opacity: .68; background: radial-gradient(130% 60% at var(--x) var(--y), rgba(238,176,154,1) 0%, rgba(238,176,154,0.994) 5%, rgba(238,176,154,0.976) 10%, rgba(238,176,154,0.946) 15%, rgba(238,176,154,0.906) 20%, rgba(238,176,154,0.855) 25%, rgba(238,176,154,0.796) 30%, rgba(238,176,154,0.73) 35%, rgba(238,176,154,0.659) 40%, rgba(238,176,154,0.585) 45%, rgba(238,176,154,0.509) 50%, rgba(238,176,154,0.434) 55%, rgba(238,176,154,0.361) 60%, rgba(238,176,154,0.293) 65%, rgba(238,176,154,0.23) 70%, rgba(238,176,154,0.173) 75%, rgba(238,176,154,0.124) 80%, rgba(238,176,154,0.082) 85%, rgba(238,176,154,0.048) 90%, rgba(238,176,154,0.02) 95%, rgba(238,176,154,0) 100%); }
+.iphone .lit::before { opacity: .55; }
 .lit.on { opacity: 1; transition: opacity .35s; }
 .note { position: absolute; left: 12px; right: 12px; top: 43%; display: flex; align-items: center; gap: 12px; padding: 14px 16px 14px 14px; border-radius: 24px; background: rgba(246,240,237,.94); color: #171413;
   opacity: 0; transform: translateY(16px) scale(.95); }
