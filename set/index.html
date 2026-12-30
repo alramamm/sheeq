@@ -69,8 +69,12 @@ button { font: inherit; color: inherit; background: none; border: 0; }
 .picked .glow { opacity: .75; }
 .foot { height: 30px; margin-bottom: 8px; padding: 0 8px; display: flex; align-items: center; justify-content: space-between; }
 .name { font-size: 11px; font-weight: 500; color: var(--t2); opacity: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-right: 8px; }
-.chosen .name { opacity: 1; transition: opacity .25s; }
+/* A second after the tap: the film goes to its own full screen about a third of a second after it, and the names are to be read
+   there first (the app shows them at once). The lit photo's name leads: larger, and brighter, as in the app (OwnerName.tsx) */
+.chosen .name { opacity: 1; transition: opacity .25s 1s; }
+.picked .name { font-size: 13px; font-weight: 600; color: var(--t1); }
 .done .name { color: #D9C4BF; }
+.done .picked .name { color: var(--blush); }
 .vs { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 5px 12px; border-radius: 20px; background: rgba(7,6,5,.68);
   font-family: 'Cormorant'; font-weight: 300; font-size: 18px; line-height: 22px; letter-spacing: 6px; color: var(--gold); }
 .under { position: absolute; left: 0; right: 0; text-align: center; font-size: 11px; line-height: 14px; color: var(--t3); }
@@ -538,7 +542,7 @@ function reset() {
 function vote(n) {
   if (picked !== null) return;
   picked = n; cols[n].classList.add('picked'); $('vote').classList.add('chosen'); widths();
-  doneTimer = setTimeout(() => $('vote').classList.add('done'), 600);   // the server's answer, in the app
+  doneTimer = setTimeout(() => $('vote').classList.add('done'), 1600);   // the server's answer: .6 s in the app, and the names' second
 }
 
 /* A press: a tap, or a hold of half a second. The finger that opened the photo by holding never closes it. */
