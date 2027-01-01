@@ -68,6 +68,15 @@
     background:rgba(8,6,10,.62);padding:4px 9px;border-radius:999px;
     backdrop-filter:blur(6px);
   }
+  /* A guess (20261209): the clue under the question, and after the tap the
+     asker's own photo says so, at the top where the band never reaches. */
+  .clue b{font-weight:400;color:#D9A06B}
+  .theirs{
+    position:absolute;top:10px;inset-inline-start:10px;max-width:calc(100% - 20px);
+    font-size:11px;font-weight:600;color:var(--text);
+    background:rgba(8,6,10,.62);border-radius:999px;padding:5px 11px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;backdrop-filter:blur(6px);
+  }
   /* The standing, after answering: a quiet band along the bottom of each
      photo. The chosen look carries a hairline of bone and the word «إجابتك». */
   .band{
@@ -257,6 +266,17 @@
       starts_today:'تبدأ اليوم',
       starts_tomorrow:'تبدأ غداً',
       starts_on:'تبدأ {when}',
+      // «خمّنوا إطلالتي» (20261209): the asker has already chosen, and the
+      // visitor guesses which. The app's own words (style_vote.guess_*,
+      // vote.guess_*); nobody is graded, so never a mark for a right answer.
+      guess:{
+        title:'خمّنوا إطلالتي', title_for:'خمّنوا إطلالتي {occasion}',
+        title_photo:'خمّنوا لقطتي', title_for_photo:'خمّنوا لقطتي {occasion}',
+        clue:'تلميح', yours:'تخمينك', theirs:'اختيار صاحب السؤال',
+        most:'أغلب الناس عرفوها.', few:'أغلب الناس ما عرفوها.',
+        even:'التخمينات متعادلة للحين.', early:'من أوائل اللي خمّنوا.',
+        count:{ zero:'{n} تخمين', one:'تخمين واحد', two:'تخمينان', few:'{n} تخمينات', many:'{n} تخميناً', other:'{n} تخمين' }
+      },
       answers:{ zero:'{n} إجابة', one:'إجابة واحدة', two:'إجابتان', few:'{n} إجابات', many:'{n} إجابة', other:'{n} إجابة' }
     },
     en: {
@@ -314,6 +334,14 @@
       starts_today:'Starts today',
       starts_tomorrow:'Starts tomorrow',
       starts_on:'Starts {when}',
+      guess:{
+        title:'Guess my look', title_for:'Guess my look {occasion}',
+        title_photo:'Guess the photo I chose', title_for_photo:'Guess the photo {occasion}',
+        clue:'Clue', yours:'Your guess', theirs:'The asker’s choice',
+        most:'Most people guessed it.', few:'Most people didn’t guess it.',
+        even:'The guesses are even so far.', early:'You’re one of the first to guess.',
+        count:{ zero:'{n} guesses', one:'1 guess', two:'{n} guesses', few:'{n} guesses', many:'{n} guesses', other:'{n} guesses' }
+      },
       answers:{ zero:'{n} answers', one:'1 answer', two:'{n} answers', few:'{n} answers', many:'{n} answers', other:'{n} answers' }
     }
   };
@@ -547,6 +575,10 @@
   // siblings as patterns (RUNBOOK §45).
   function questionTitle(poll) {
     var phrase = poll.occasionPhrase;
+    if (poll.clue) {
+      var g = C.guess[(phrase ? 'title_for' : 'title') + (poll.subject === 'photo' ? '_photo' : '')];
+      return phrase ? g.replace('{occasion}', function () { return phrase; }) : g;
+    }
     var one = isOne(poll);
     var frame = phrase ? (one ? w(poll, 'one_title_for') : w(poll, 'title_for'))
                        : (one ? w(poll, 'one_title') : w(poll, 'title'));
@@ -563,7 +595,9 @@
     if (isOne(poll)) { renderOneQuestion(poll, errText); return; }
     app.innerHTML =
       '<h1>' + esc(questionTitle(poll)) + '</h1>' +
-      '<p class="sub">' + esc(w(poll, 'sub')) + '</p>' +
+      (poll.clue
+        ? '<p class="sub clue"><b>' + esc(C.guess.clue) + '</b> · ' + esc(poll.clue) + '</p>'
+        : '<p class="sub">' + esc(w(poll, 'sub')) + '</p>') +
       '<div class="pair" id="pair">' +
         '<button type="button" class="slot" data-choice="1" aria-label="' + esc(w(poll, 'one')) + '">' + slotImg(poll, 1) +
           '<span class="tag">' + esc(w(poll, 'one')) + '</span></button>' +
@@ -613,13 +647,22 @@
   // When the visitor's answer is the ONLY one, 100% against 0% is true but
   // reads as a verdict on the other look — so until a second answer exists the
   // page says «إجابتك هي الأولى» and shows no percentages.
-  function renderAnswered(poll, counts, choice, headline) {
+  //
+  // On a guess `theirs` is the photo the asker went with: the line on top says
+  // whether people see it coming, never whether this visitor did.
+  function renderAnswered(poll, counts, choice, headline, theirs) {
     var s1 = (counts.vote1 || 0) + (counts.web1 || 0);
     var s2 = (counts.vote2 || 0) + (counts.web2 || 0);
     var total = s1 + s2;
     var p1 = total > 0 ? Math.round(s1 / total * 100) : 0;
     var p2 = total > 0 ? Math.round(s2 / total * 100) : 0;
     var solo = total === 1 && choice !== 0;
+    var sub = solo ? C.first_answer : plural(C.answers, total);
+    if (theirs) {
+      var got = theirs === 1 ? s1 : s2;
+      headline = C.guess[total < 4 ? 'early' : got * 2 === total ? 'even' : got * 2 > total ? 'most' : 'few'];
+      sub = plural(C.guess.count, total);
+    }
 
     // One look: the photo, then each answer with its share — the same rules.
     if (isOne(poll)) {
@@ -645,15 +688,16 @@
     function slot(n, pct) {
       var chosen = choice === n;
       return '<div class="slot' + (chosen ? ' chosen' : '') + '">' + slotImg(poll, n) +
+        (theirs === n ? '<span class="theirs">' + esc(C.guess.theirs) + '</span>' : '') +
         '<div class="band">' +
         (solo ? '<span></span>' : '<span class="pct">' + pct + '%</span>') +
-        (chosen ? '<span class="pick">' + esc(C.your_pick) + '</span>' : '') +
+        (chosen ? '<span class="pick">' + esc(theirs ? C.guess.yours : C.your_pick) + '</span>' : '') +
         '</div></div>';
     }
 
     app.innerHTML =
       '<h1>' + esc(headline) + '</h1>' +
-      '<p class="sub">' + esc(solo ? C.first_answer : plural(C.answers, total)) + '</p>' +
+      '<p class="sub">' + esc(sub) + '</p>' +
       '<div class="pair">' + slot(1, p1) + slot(2, p2) + '</div>' +
       '<p class="premise">' + esc(C.premise) + '</p>' +
       themeSlot() + storeBlock();
@@ -665,7 +709,9 @@
       .then(function (res) {
         if (res && res.success) {
           writeMemory(poll.id, choice);
-          renderAnswered(poll, res, choice, C.answered_h);
+          // Said at the tap and never readable before it, so it is kept here.
+          if (res.choice === 1 || res.choice === 2) writeMemory(poll.id + '.theirs', res.choice);
+          renderAnswered(poll, res, choice, C.answered_h, res.choice || 0);
           return;
         }
         var reason = res && res.reason;
@@ -717,17 +763,33 @@
       .catch(function () { return null; });
   }
 
+  // A guess's clue (20261209), in the page's language — its own request too: if
+  // it fails, the page asks the plain question and the link works.
+  function loadClue(pollId) {
+    return api.from('style_vote_polls')
+      .select('clue,question_clues(label_ar,label_en)')
+      .eq('id', pollId)
+      .maybeSingle()
+      .then(function (row) {
+        var c = row && row.question_clues;
+        if (c && typeof c.length === 'number') c = c[0];
+        return (row && row.clue && c && (isAr ? c.label_ar : c.label_en)) || null;
+      })
+      .catch(function () { return null; });
+  }
+
   // RLS returns an active poll to the anon key and nothing else, so "no row" is
   // the ordinary answer for an ended or deleted question, not an error.
   var occasionPhrase = loadOccasionPhrase(id);
   var subject = loadSubject(id);
+  var clue = loadClue(id);
   api.from('style_vote_polls')
     .select('id,image1_url,image2_url,status,visibility,expires_at,vote1_count,vote2_count,web_vote1_count,web_vote2_count')
     .eq('id', id)
     .maybeSingle()
     .then(function (poll) {
-      return Promise.all([occasionPhrase, subject]).then(function (r) {
-        if (poll) { poll.occasionPhrase = r[0]; poll.subject = r[1]; }
+      return Promise.all([occasionPhrase, subject, clue]).then(function (r) {
+        if (poll) { poll.occasionPhrase = r[0]; poll.subject = r[1]; poll.clue = r[2]; }
         return poll;
       });
     })
@@ -749,7 +811,7 @@
         renderAnswered(poll, {
           vote1: poll.vote1_count, vote2: poll.vote2_count,
           web1: poll.web_vote1_count, web2: poll.web_vote2_count
-        }, remembered, C.answered_h);
+        }, remembered, C.answered_h, readMemory(poll.id + '.theirs'));
         return;
       }
       renderQuestion(poll, null);
